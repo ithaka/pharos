@@ -233,7 +233,7 @@
 }
 
 // Disabled
-:host([disabled]) {
+:host([disabled]) .tile__link {
   pointer-events: none;
 }
 

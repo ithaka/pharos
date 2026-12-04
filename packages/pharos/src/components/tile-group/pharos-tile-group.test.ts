@@ -45,7 +45,7 @@ describe('pharos-tile-group', () => {
     await component.updateComplete;
     ['1', '2', '3'].forEach((value) => {
       const tile = tileOf(component, value);
-      expect(tile.selection).toBe('single');
+      expect(tile['_selection']).toBe('single');
       expect(tile.name).toBe('group');
       expect(tile.disabled).toBe(true);
       expect(tile.invalidated).toBe(true);
@@ -68,17 +68,17 @@ describe('pharos-tile-group', () => {
     tile.value = '4';
     component.appendChild(tile);
     await new Promise((resolve) => setTimeout(resolve));
-    expect(tile.selection).toBe('single');
+    expect(tile['_selection']).toBe('single');
     expect(tile.name).toBe('group');
   });
 
   describe('single selection', () => {
     it('has one value and deselects the previous tile', async () => {
-      tileOf(component, '1').select();
+      tileOf(component, '1').activate();
       await component.updateComplete;
       expect(component.value).toBe('1');
 
-      tileOf(component, '2').select();
+      tileOf(component, '2').activate();
       await component.updateComplete;
       expect(component.value).toBe('2');
       expect(tileOf(component, '1').selected).toBe(false);
@@ -91,25 +91,39 @@ describe('pharos-tile-group', () => {
     it('fires a single change event from the group', async () => {
       const sources: EventTarget[] = [];
       component.addEventListener('change', (event) => sources.push(event.composedPath()[0]));
-      tileOf(component, '2').select();
+      tileOf(component, '2').activate();
       await component.updateComplete;
       expect(sources.length).toBe(1);
       expect(sources[0]).toBe(component);
     });
 
+    it('does not handle change events from tiles that left the group', async () => {
+      const tile = tileOf(component, '2');
+      const outside = document.createElement('div');
+      component.after(outside);
+      outside.appendChild(tile);
+
+      let reached = 0;
+      outside.addEventListener('change', () => reached++);
+      tile.activate();
+      await tile.updateComplete;
+
+      expect(reached).toBe(1);
+    });
+
     it('has a single tab stop: the first tile, then the selected tile', async () => {
       const focusable = (): string[] =>
-        ['1', '2', '3'].filter((value) => tileOf(component, value).focusable);
+        ['1', '2', '3'].filter((value) => tileOf(component, value)['_focusable']);
       expect(focusable()).toEqual(['1']);
 
-      tileOf(component, '3').select();
+      tileOf(component, '3').activate();
       await component.updateComplete;
       expect(focusable()).toEqual(['3']);
     });
 
     it('moves selection with the arrow keys and wraps', async () => {
       const first = tileOf(component, '1');
-      first.select();
+      first.activate();
       await component.updateComplete;
 
       keydown(first, 'ArrowDown');
@@ -122,10 +136,29 @@ describe('pharos-tile-group', () => {
       expect(component.value).toBe('3');
     });
 
+    it('ignores arrow keys pressed on other content inside a tile', async () => {
+      const first = tileOf(component, '1');
+      first.activate();
+      await component.updateComplete;
+
+      const header = first.querySelector('[slot="header"]') as HTMLElement;
+      const event = new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      });
+      header.dispatchEvent(event);
+      await component.updateComplete;
+
+      expect(component.value).toBe('1');
+      expect(event.defaultPrevented).toBe(false);
+    });
+
     it('skips disabled tiles with the arrow keys', async () => {
       tileOf(component, '2').disabled = true;
       const first = tileOf(component, '1');
-      first.select();
+      first.activate();
       keydown(first, 'ArrowRight');
       await component.updateComplete;
       expect(component.value).toBe('3');
@@ -139,26 +172,26 @@ describe('pharos-tile-group', () => {
     });
 
     it('collects values for every selected tile', async () => {
-      tileOf(component, '1').select();
-      tileOf(component, '3').select();
+      tileOf(component, '1').activate();
+      tileOf(component, '3').activate();
       await component.updateComplete;
       expect(component.value).toEqual(['1', '3']);
     });
 
     it('toggles a tile off when selected again', async () => {
-      tileOf(component, '1').select();
-      tileOf(component, '1').select();
+      tileOf(component, '1').activate();
+      tileOf(component, '1').activate();
       await component.updateComplete;
       expect(component.value).toEqual([]);
     });
 
     it('keeps every tile in the tab order', () => {
-      ['1', '2', '3'].forEach((value) => expect(tileOf(component, value).focusable).toBe(true));
+      ['1', '2', '3'].forEach((value) => expect(tileOf(component, value)['_focusable']).toBe(true));
     });
 
     it('does not change selection with the arrow keys', async () => {
       const first = tileOf(component, '1');
-      first.select();
+      first.activate();
       keydown(first, 'ArrowDown');
       await component.updateComplete;
       expect(component.value).toEqual(['1']);
@@ -175,8 +208,8 @@ describe('pharos-tile-group', () => {
       </test-pharos-tile-group>`,
       { parentNode: form }
     );
-    tileOf(component, 'a').select();
-    tileOf(component, 'b').select();
+    tileOf(component, 'a').activate();
+    tileOf(component, 'b').activate();
     await component.updateComplete;
     expect(new FormData(form).getAll('plans')).toEqual(['a', 'b']);
     form.remove();
@@ -185,7 +218,7 @@ describe('pharos-tile-group', () => {
   it('lets listeners on a tile hear its own change event', async () => {
     let fired = false;
     tileOf(component, '1').addEventListener('change', () => (fired = true));
-    tileOf(component, '1').select();
+    tileOf(component, '1').activate();
     await component.updateComplete;
     expect(fired).toBe(true);
   });
@@ -209,7 +242,7 @@ describe('pharos-tile-group', () => {
 
   it('moves the tab stop when a tile is selected or disabled directly', async () => {
     const focusable = (): string[] =>
-      ['1', '2', '3'].filter((value) => tileOf(component, value).focusable);
+      ['1', '2', '3'].filter((value) => tileOf(component, value)['_focusable']);
     expect(focusable()).toEqual(['1']);
 
     tileOf(component, '2').selected = true;
@@ -222,7 +255,7 @@ describe('pharos-tile-group', () => {
   });
 
   it('keeps a single selected tile when selected is set directly', async () => {
-    tileOf(component, '1').select();
+    tileOf(component, '1').activate();
     await component.updateComplete;
     tileOf(component, '3').selected = true;
     await tileOf(component, '3').updateComplete;
@@ -250,15 +283,15 @@ describe('pharos-tile-group', () => {
       </test-pharos-tile-group>`,
       { parentNode: form }
     );
-    tileOf(component, '2').select();
+    tileOf(component, '2').activate();
     await component.updateComplete;
-    expect(tileOf(component, '2').focusable).toBe(true);
+    expect(tileOf(component, '2')['_focusable']).toBe(true);
 
     form.reset();
     await new Promise((resolve) => setTimeout(resolve));
     expect(component.value).toBe('');
-    expect(tileOf(component, '1').focusable).toBe(true);
-    expect(tileOf(component, '2').focusable).toBe(false);
+    expect(tileOf(component, '1')['_focusable']).toBe(true);
+    expect(tileOf(component, '2')['_focusable']).toBe(false);
     form.remove();
   });
 

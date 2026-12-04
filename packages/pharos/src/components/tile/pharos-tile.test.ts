@@ -4,6 +4,12 @@ import { html } from 'lit/static-html.js';
 import { fixture } from '../../test/fixture';
 import type { PharosTile } from './pharos-tile';
 
+// `selection` is owned by the tile group, so standalone tests set it the way the group does
+const setSelection = async (tile: PharosTile, selection?: 'single' | 'multiple'): Promise<void> => {
+  tile['_selection'] = selection;
+  await tile.updateComplete;
+};
+
 describe('pharos-tile', () => {
   let component: PharosTile;
 
@@ -58,11 +64,12 @@ describe('pharos-tile', () => {
   describe('content', () => {
     it('renders slotted header content in the header row', async () => {
       component = await fixture(html`
-        <test-pharos-tile selection="single" name="choice" value="a">
+        <test-pharos-tile name="choice" value="a">
           <span slot="header">Icon</span>
           <span slot="header">Title</span>
         </test-pharos-tile>
       `);
+      await setSelection(component, 'single');
       const slot = component.renderRoot.querySelector(
         '.tile__header slot[name="header"]'
       ) as HTMLSlotElement;
@@ -119,6 +126,17 @@ describe('pharos-tile', () => {
         html`<test-pharos-tile href="/a"><span slot="header">Title</span></test-pharos-tile>`
       );
       expect(component.renderRoot.querySelector('#description')).toBeNull();
+      expect(component.renderRoot.querySelector('a')?.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('does not describe a selection input by a missing body', async () => {
+      component = await fixture(
+        html`<test-pharos-tile><span slot="header">Title</span></test-pharos-tile>`
+      );
+      await setSelection(component, 'single');
+      const input = component.renderRoot.querySelector('input') as HTMLInputElement;
+      expect(component.renderRoot.querySelector('#description')).toBeNull();
+      expect(input.hasAttribute('aria-describedby')).toBe(false);
     });
   });
 
@@ -137,7 +155,6 @@ describe('pharos-tile', () => {
     it('moves the indicator out of the footer with indicator-position="top-end"', async () => {
       component = await fixture(html`
         <test-pharos-tile
-          selection="single"
           name="choice"
           value="a"
           indicator-icon="checkmark"
@@ -147,6 +164,7 @@ describe('pharos-tile', () => {
           <span slot="header">Title</span>
         </test-pharos-tile>
       `);
+      await setSelection(component, 'single');
       expect(component.renderRoot.querySelector('.tile__footer')).toBeNull();
       expect(component.renderRoot.querySelector('.tile > .tile__indicator-icon')).not.toBeNull();
     });
@@ -165,10 +183,11 @@ describe('pharos-tile', () => {
 
     it('shows the indicator icon only when selected', async () => {
       component = await fixture(html`
-        <test-pharos-tile selection="single" name="choice" value="a" indicator-icon="checkmark">
+        <test-pharos-tile name="choice" value="a" indicator-icon="checkmark">
           <span slot="header">Title</span>
         </test-pharos-tile>
       `);
+      await setSelection(component, 'single');
       expect(component.renderRoot.querySelector('pharos-icon, test-pharos-icon')).toBeNull();
       expect(component.renderRoot.querySelector('.tile__indicator-icon--empty')).not.toBeNull();
 
@@ -183,13 +202,13 @@ describe('pharos-tile', () => {
 
     it('shows the radio or checkbox on a selection tile without an indicator icon', async () => {
       component = await fixture(html`
-        <test-pharos-tile selection="multiple" name="choice" value="a">
+        <test-pharos-tile name="choice" value="a">
           <span slot="header">Title</span>
         </test-pharos-tile>
       `);
+      await setSelection(component, 'multiple');
       expect(component.renderRoot.querySelector('.tile__indicator--checkbox')).not.toBeNull();
-      component.selection = 'single';
-      await component.updateComplete;
+      await setSelection(component, 'single');
       expect(component.renderRoot.querySelector('.tile__indicator--radio')).not.toBeNull();
     });
 
@@ -219,11 +238,12 @@ describe('pharos-tile', () => {
   describe('selection tile', () => {
     beforeEach(async () => {
       component = await fixture(html`
-        <test-pharos-tile selection="single" value="new" name="choice">
+        <test-pharos-tile value="new" name="choice">
           <span slot="header">Create a new project</span>
           Start from scratch
         </test-pharos-tile>
       `);
+      await setSelection(component, 'single');
     });
 
     it('is accessible', async () => {
@@ -239,8 +259,7 @@ describe('pharos-tile', () => {
     });
 
     it('renders a checkbox input for multiple selection', async () => {
-      component.selection = 'multiple';
-      await component.updateComplete;
+      await setSelection(component, 'multiple');
       const input = component.renderRoot.querySelector('input') as HTMLInputElement;
       expect(input.type).toBe('checkbox');
     });
@@ -255,7 +274,7 @@ describe('pharos-tile', () => {
     it('selects and fires change when clicked', async () => {
       let fired = false;
       component.addEventListener('change', () => (fired = true));
-      component.select();
+      component.activate();
       await component.updateComplete;
       expect(component.selected).toBe(true);
       expect(fired).toBe(true);
@@ -268,7 +287,7 @@ describe('pharos-tile', () => {
     });
 
     it('removes the input from the tab order when not focusable', async () => {
-      component.focusable = false;
+      component['_focusable'] = false;
       await component.updateComplete;
       expect(component.renderRoot.querySelector('input')?.getAttribute('tabindex')).toBe('-1');
     });
@@ -277,12 +296,13 @@ describe('pharos-tile', () => {
       const form = document.createElement('form');
       document.body.appendChild(form);
       component = await fixture(
-        html`<test-pharos-tile selection="single" name="choice" value="new"
+        html`<test-pharos-tile name="choice" value="new"
           ><span slot="header">T</span></test-pharos-tile
         >`,
         { parentNode: form }
       );
-      component.select();
+      await setSelection(component, 'single');
+      component.activate();
       await component.updateComplete;
       expect(new FormData(form).get('choice')).toBe('new');
       form.remove();
@@ -292,12 +312,13 @@ describe('pharos-tile', () => {
       const form = document.createElement('form');
       document.body.appendChild(form);
       component = await fixture(
-        html`<test-pharos-tile selection="single" name="choice" value="new"
+        html`<test-pharos-tile name="choice" value="new"
           ><span slot="header">T</span></test-pharos-tile
         >`,
         { parentNode: form }
       );
-      component.select();
+      await setSelection(component, 'single');
+      component.activate();
       await component.updateComplete;
       form.reset();
       await component.updateComplete;

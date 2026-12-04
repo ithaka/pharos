@@ -1,5 +1,5 @@
 import { html, nothing } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import checkmarkSmall from '../../styles/icons/checkmark-small';
@@ -11,11 +11,12 @@ import FormMixin from '../../utils/mixins/form';
 import ScopedRegistryMixin from '../../utils/mixins/scoped-registry';
 import { PharosIcon } from '../icon/pharos-icon';
 import type { IconName } from '../icon/pharos-icon';
+import type { TileSelection } from '../tile-group/pharos-tile-group';
 
 export type { IconName };
-export type TileSelection = 'single' | 'multiple';
 export type TileIndicatorPosition = 'bottom-end' | 'top-end';
 
+// Lets a parent tile group react to direct `selected`/`disabled` changes.
 export const TILE_STATE_CHANGE_EVENT = 'pharos-tile-state-change';
 
 /**
@@ -52,17 +53,14 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
   public target?: string;
 
   /**
-   * Indicates where the indicator icon is placed. The `top-end` position
-   * anchors it to the top right of the tile instead of the footer row.
-   * @attr indicator-position
+   * Where the icon, radio or checkbox that shows what the tile does is placed.
    */
   @property({ type: String, reflect: true, attribute: 'indicator-position' })
   public indicatorPosition: TileIndicatorPosition = 'bottom-end';
 
   /**
-   * Indicates the name of the indicator icon. Link tiles show no indicator without it. On a link tile
-   * the icon is always shown; on a selection tile it replaces the radio or checkbox and only shows
-   * when the tile is selected.
+   * The icon that shows what the tile does. On a link tile, it could be an arrow icon that shows
+   * it is a link. On a selection tile, it replaces the default radio or checkbox when the tile is selected.
    * @attr indicator-icon
    * @type {IconName | undefined}
    */
@@ -83,20 +81,14 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
   @property({ type: Boolean, reflect: true })
   public selected = false;
 
-  /**
-   * Indicates the type of selection. Set by the parent tile group; makes the tile a selection tile.
-   * @attr selection
-   * @type {TileSelection | undefined}
-   */
-  @property({ type: String, reflect: true })
-  public selection?: TileSelection;
+  // The type of selection. Set by the parent tile group, which makes this a selection tile.
+  // Reflected to a `selection` attribute (see `updated`) for styling only.
+  @state()
+  private _selection?: TileSelection;
 
-  /**
-   * Indicates if the selection input is part of the tab order. Managed by the parent tile group.
-   * @attr focusable
-   */
-  @property({ type: Boolean, attribute: false })
-  public focusable = true;
+  // Whether the selection input is part of the tab order. Managed by the parent tile group.
+  @state()
+  private _focusable = true;
 
   @query('#tile-input')
   private _input?: HTMLInputElement;
@@ -135,8 +127,14 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
-    if (changedProperties.has('selection') && this._input) {
-      this._input.defaultChecked = this.selected;
+    if (changedProperties.has('_selection')) {
+      if (this._selection) {
+        this.setAttribute('selection', this._selection);
+      } else {
+        this.removeAttribute('selection');
+      }
+
+      if (this._input) this._input.defaultChecked = this.selected;
     }
 
     // Lets a parent tile group keep its tab stop and selection in step with direct changes
@@ -146,15 +144,17 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
   }
 
   /**
-   * Selects the tile and moves focus to it. Used by the tile group for keyboard navigation.
+   * Clicks the tile's input and moves focus to it, as if the user had activated it. Selects the
+   * tile in single selection and toggles it in multiple selection. Used by the tile group for keyboard
+   * navigation.
    */
-  public select(): void {
+  public activate(): void {
     this._input?.click();
     this._input?.focus();
   }
 
   private get _isSelectable(): boolean {
-    return !!this.selection;
+    return !!this._selection;
   }
 
   private get _isLink(): boolean {
@@ -197,6 +197,10 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
     );
   }
 
+  private get _describedBy(): string | undefined {
+    return this._hasSlot() ? 'description' : undefined;
+  }
+
   private _renderHeader(): TemplateResult | typeof nothing {
     if (this._isLink) {
       return html`<a
@@ -206,7 +210,7 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
         target=${ifDefined(this.target)}
         role=${ifDefined(this.disabled ? 'link' : undefined)}
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
-        aria-describedby="description"
+        aria-describedby=${ifDefined(this._describedBy)}
         ><slot name="header"></slot
       ></a>`;
     }
@@ -240,7 +244,7 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
         : html`<span class="tile__indicator-icon tile__indicator-icon--empty"></span>`;
     }
 
-    return this.selection === 'multiple'
+    return this._selection === 'multiple'
       ? html`<svg
           xmlns="http://www.w3.org/2000/svg"
           version="1.1"
@@ -296,14 +300,14 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
       ? html`<input
           id="tile-input"
           class="tile__input"
-          type=${this.selection === 'multiple' ? 'checkbox' : 'radio'}
+          type=${this._selection === 'multiple' ? 'checkbox' : 'radio'}
           name=${this.name}
           .value=${this.value}
           .checked=${this.selected}
           ?disabled=${this.disabled}
-          tabindex=${this.focusable ? '0' : '-1'}
+          tabindex=${this._focusable ? '0' : '-1'}
           aria-labelledby="header"
-          aria-describedby="description"
+          aria-describedby=${ifDefined(this._describedBy)}
           @change=${this._handleChange}
         />`
       : nothing;

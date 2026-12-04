@@ -4,8 +4,9 @@ import type { PropertyValues, TemplateResult, CSSResultArray } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { tileGroupStyles } from './pharos-tile-group.css';
 import { TILE_STATE_CHANGE_EVENT } from '../tile/pharos-tile';
-import type { PharosTile, TileSelection } from '../tile/pharos-tile';
-export type { TileSelection };
+import type { PharosTile } from '../tile/pharos-tile';
+
+export type TileSelection = 'single' | 'multiple';
 
 import { FormElement } from '../base/form-element';
 import { loopWrapIndex } from '../../utils/math';
@@ -63,6 +64,11 @@ export class PharosTileGroup extends FormElement {
     ) as PharosTile[];
   }
 
+  constructor() {
+    super();
+    this.addEventListener('change', this._handleTileChange);
+  }
+
   protected override firstUpdated(): void {
     this._setTiles();
     this.addEventListener('keydown', this._handleKeydown);
@@ -90,10 +96,13 @@ export class PharosTileGroup extends FormElement {
     }
   }
 
-  // Stopped on each tile so only the group's own `change` event reaches group listeners
+  // Listens on the group and checks membership, so tiles that leave the group are never handled.
+  // Stopped here so only the group's own `change` event reaches group listeners.
   private _handleTileChange = (event: Event): void => {
     const target = event.target as PharosTile;
-    event.stopPropagation();
+    if (!this._tileElements.includes(target)) return;
+
+    event.stopImmediatePropagation();
 
     this._applySelectionRules(target);
 
@@ -126,6 +135,8 @@ export class PharosTileGroup extends FormElement {
   }
 
   private _handleKeydown(event: KeyboardEvent): void {
+    // Ignore keys pressed on other content inside the group, such as a link in a tile
+    if (!this._tileElements.includes(event.target as PharosTile)) return;
     if (this.selection !== 'single') return;
 
     switch (event.key) {
@@ -148,16 +159,15 @@ export class PharosTileGroup extends FormElement {
 
   private _handleArrowKeys(event: KeyboardEvent, moveForward: boolean): void {
     const tiles = this._tileElements.filter((tile) => !tile.disabled);
-    const current = (event.target as Element).closest(_allTilesSelector);
+    const current = event.target as PharosTile;
     const nextIndex = loopWrapIndex(tiles, (tile) => tile === current, moveForward);
 
-    tiles[nextIndex]?.select();
+    tiles[nextIndex]?.activate();
   }
 
   private _setTiles(): void {
     this._tileElements.forEach((tile) => {
-      tile.addEventListener('change', this._handleTileChange);
-      tile.selection = this.selection;
+      tile['_selection'] = this.selection;
       tile.name = this.name;
       if (this.disabled && !tile.disabled) {
         this._disabledByGroup.add(tile);
@@ -175,13 +185,13 @@ export class PharosTileGroup extends FormElement {
     const tiles = this._tileElements;
 
     if (this.selection === 'multiple') {
-      tiles.forEach((tile) => (tile.focusable = true));
+      tiles.forEach((tile) => (tile['_focusable'] = true));
       return;
     }
 
     const enabled = tiles.filter((tile) => !tile.disabled);
     const stop = enabled.find((tile) => tile.selected) ?? enabled[0];
-    tiles.forEach((tile) => (tile.focusable = tile === stop));
+    tiles.forEach((tile) => (tile['_focusable'] = tile === stop));
   }
 
   // `aria-required` is only valid on the radiogroup role used for single selection
