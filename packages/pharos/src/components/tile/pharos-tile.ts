@@ -57,8 +57,7 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
    */
   @property({ type: String, reflect: true, attribute: 'indicator-position' })
   public indicatorPosition: TileIndicatorPosition = 'bottom-end';
-
-  /**
+   /**
    * The icon that shows what the tile does. On a link tile, it could be an arrow icon that shows
    * it is a link. On a selection tile, it replaces the default radio or checkbox when the tile is selected.
    * @attr indicator-icon
