@@ -50,10 +50,11 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
    * @attr target
    */
   @property({ type: String, reflect: true })
-  public target?: string;
-
   /**
-   * Where the icon, radio or checkbox that shows what the tile does is placed.
+   * Where the icon, radio or checkbox that shows what the tile does is placed. By default
+   * (`bottom-end`) it sits at the end of the footer row; `top-end` moves it to the top corner at
+   * the end of the tile.
+   * @attr indicator-position
    */
   @property({ type: String, reflect: true, attribute: 'indicator-position' })
   public indicatorPosition: TileIndicatorPosition = 'bottom-end';
