@@ -51,15 +51,15 @@ export class PharosTile extends ScopedRegistryMixin(ObserveChildrenMixin(FormMix
    * @attr target
    */
   @property({ type: String, reflect: true })
-  public target?: string;
-
   /**
-   * Where the icon, radio or checkbox that shows what the tile does is placed.
+   * Where the icon, radio or checkbox that shows what the tile does is placed. By default
+   * (`bottom-end`) it sits at the end of the footer row; `top-end` moves it to the top corner at
+   * the end of the tile.
+   * @attr indicator-position
    */
   @property({ type: String, reflect: true, attribute: 'indicator-position' })
   public indicatorPosition: TileIndicatorPosition = 'bottom-end';
-
-  /**
+   /**
    * The icon that shows what the tile does. On a link tile, it could be an arrow icon that shows
    * it is a link. On a selection tile, it replaces the default radio or checkbox when the tile is selected.
    * @attr indicator-icon
