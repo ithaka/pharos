@@ -7,15 +7,21 @@ import {
   PharosHeading,
   PharosButton,
 } from '../../react-components';
+import createFormData from '../../utils/createFormData';
 import { defaultArgs, argTypes, type ComponentArgs, type StoryArgs } from './storyArgs';
-import { headerIconStyleReact, headerStackStyleReact } from '../tile/storyArgs';
+import {
+  headerIconStyleReact,
+  headerLabelStyleReact,
+  headerStackStyleReact,
+} from '../tile/storyArgs';
 import { configureDocsPage } from '../../utils/_storybook/docsPageConfig';
 import { PharosContext } from '../../utils/PharosContext';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FormEvent } from 'react';
 import type { PharosTileGroup as PTGType } from './pharos-tile-group';
 
 const meta = {
-  title: 'Components/Tile Group',
+  title: 'Forms/Tile Group',
   component: PharosTileGroup,
   subcomponents: { PharosTile },
   argTypes,
@@ -35,6 +41,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<StoryArgs>;
 
+const SimpleTile = ({
+  value,
+  title = 'Tile title',
+  description = 'Description text',
+}: {
+  value: string;
+  title?: string;
+  description?: string;
+}) => (
+  <PharosTile value={value}>
+    <PharosHeading slot="header" level={3} preset="2" noMargin>
+      {title}
+    </PharosHeading>
+    {description}
+  </PharosTile>
+);
+
 export const Base: Story = {
   render: (args) => (
     <PharosTileGroup
@@ -45,198 +68,166 @@ export const Base: Story = {
       invalidated={args.invalidated}
       validated={args.validated}
       message={args.message}
-      onChange={(e) => action('Change')((e.target as PTGType).value)}
+      compact={args.compact}
     >
-      <span slot="legend">How do you want to start?</span>
-      <PharosTile value="new">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Create a new project
-        </PharosHeading>
-        Create a new project from scratch with a pre-defined metadata template
-      </PharosTile>
-      <PharosTile value="interpretive">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Interpretive
-        </PharosHeading>
-        Derives historical framing and draw connections beyond what is literally visible in the item
-      </PharosTile>
-      <PharosTile value="seeklight">
+      <span slot="legend">Tile group legend</span>
+      <SimpleTile value="one" />
+      <SimpleTile value="two" />
+      <PharosTile value="three">
         <PharosIcon slot="header" name="gen-ai" a11yHidden="true" style={headerIconStyleReact} />
         <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Seeklight Management
+          Tile title with icon
         </PharosHeading>
-        Enable generation on project fields. Configure metadata generation output.
+        Description text
       </PharosTile>
-      <PharosTile value="archive" disabled>
+      <PharosTile value="four" disabled>
         <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Archive
+          Disabled tile
         </PharosHeading>
-        Not available right now
+        Description text
       </PharosTile>
     </PharosTileGroup>
   ),
   args: defaultArgs,
 };
 
-export const Pricing: Story = {
+export const Events: Story = {
   render: () => (
-    <PharosTileGroup name="plan">
-      <span slot="legend">Choose a plan</span>
-      <PharosTile value="regular" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
-        <div slot="header" style={headerStackStyleReact}>
-          <span>Plan A</span>
-          <PharosHeading level={3} preset="2" noMargin>
-            <strong>$X</strong> / month
-          </PharosHeading>
-        </div>
-        <ul
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            paddingTop: 'var(--pharos-spacing-one-half-x)',
-            borderTop: '1px solid var(--pharos-color-marble-gray-80)',
-            display: 'grid',
-            gap: 'var(--pharos-spacing-one-quarter-x)',
-          }}
-        >
-          <li
-            style={{
-              display: 'flex',
-              gap: 'var(--pharos-spacing-one-quarter-x)',
-              alignItems: 'center',
-            }}
-          >
-            <PharosIcon name="checkmark-small" a11yHidden="true" />
-            Point A
-          </li>
-          <li
-            style={{
-              display: 'flex',
-              gap: 'var(--pharos-spacing-one-quarter-x)',
-              alignItems: 'center',
-            }}
-          >
-            <PharosIcon name="checkmark-small" a11yHidden="true" />
-            Point B
-          </li>
-          <li
-            style={{
-              display: 'flex',
-              gap: 'var(--pharos-spacing-one-quarter-x)',
-              alignItems: 'center',
-            }}
-          >
-            <PharosIcon name="checkmark-small" a11yHidden="true" />
-            Point C
-          </li>
-        </ul>
-      </PharosTile>
-      <PharosTile value="plus" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
-        <div slot="header" style={headerStackStyleReact}>
-          <span>Plan B</span>
-          <PharosHeading level={3} preset="2" noMargin>
-            <strong>$X</strong> / month
-          </PharosHeading>
-        </div>
-        <ul
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            paddingTop: 'var(--pharos-spacing-one-half-x)',
-            borderTop: '1px solid var(--pharos-color-marble-gray-80)',
-            display: 'grid',
-            gap: 'var(--pharos-spacing-one-quarter-x)',
-          }}
-        >
-          <li
-            style={{
-              display: 'flex',
-              gap: 'var(--pharos-spacing-one-quarter-x)',
-              alignItems: 'center',
-            }}
-          >
-            <PharosIcon name="checkmark-small" a11yHidden="true" />
-            Point A
-          </li>
-          <li
-            style={{
-              display: 'flex',
-              gap: 'var(--pharos-spacing-one-quarter-x)',
-              alignItems: 'center',
-            }}
-          >
-            <PharosIcon name="checkmark-small" a11yHidden="true" />
-            Point B
-          </li>
-        </ul>
-      </PharosTile>
+    <PharosTileGroup
+      name="tile-group-events"
+      onChange={(e) => action('Change')((e.target as PTGType).value)}
+    >
+      <span slot="legend">Tile group legend</span>
+      <SimpleTile value="one" />
+      <SimpleTile value="two" />
+      <SimpleTile value="three" />
     </PharosTileGroup>
   ),
+  parameters: { options: { selectedPanel: 'storybook/actions/panel' } },
 };
 
-export const IndicatorTopRight: Story = {
-  name: 'Indicator top right',
-  render: () => (
-    <PharosTileGroup name="topright">
-      <span slot="legend">Indicator at the top right</span>
-      <PharosTile value="one" indicatorPosition="top-end">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Create a new project
-        </PharosHeading>
-        Start from scratch
-      </PharosTile>
-      <PharosTile value="two" indicatorPosition="top-end">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Import a project
-        </PharosHeading>
-        Bring in an existing project
-      </PharosTile>
-    </PharosTileGroup>
-  ),
+export const Validity: Story = {
+  ...Base,
+  args: {
+    ...Base.args,
+    invalidated: true,
+    required: true,
+    message: 'This field is required, please make a selection',
+  },
 };
 
-export const SelectedIcon: Story = {
-  name: 'Selected icon only',
+export const FormData: Story = {
   render: () => (
-    <PharosTileGroup name="selectedicon">
-      <span slot="legend">Only the selected tile shows an icon</span>
-      <PharosTile value="one" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Create a new project
-        </PharosHeading>
-        Start from scratch
-      </PharosTile>
-      <PharosTile value="two" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
-        <PharosHeading slot="header" level={3} preset="2" noMargin>
-          Import a project
-        </PharosHeading>
-        Bring in an existing project
-      </PharosTile>
-    </PharosTileGroup>
+    <form
+      onSubmit={(e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        action('Submit')(createFormData(e.currentTarget));
+      }}
+    >
+      <PharosTileGroup name="tile-group-form" selection="multiple">
+        <span slot="legend">Tile group legend</span>
+        <SimpleTile value="one" />
+        <SimpleTile value="two" />
+        <SimpleTile value="three" />
+      </PharosTileGroup>
+      <PharosButton type="submit">Submit</PharosButton>
+    </form>
   ),
+  parameters: { options: { selectedPanel: 'storybook/actions/panel' } },
 };
 
 export const Compact: Story = {
   render: () => (
     <>
-      <PharosTileGroup name="compact" compact>
+      <PharosTileGroup name="tile-group-compact" compact>
         <span slot="legend">Compact removes the padding below the group</span>
-        <PharosTile value="one">
-          <PharosHeading slot="header" level={3} preset="2" noMargin>
-            Create a new project
-          </PharosHeading>
-          Start from scratch
-        </PharosTile>
-        <PharosTile value="two">
-          <PharosHeading slot="header" level={3} preset="2" noMargin>
-            Import a project
-          </PharosHeading>
-          Bring in an existing project
-        </PharosTile>
+        <SimpleTile value="one" />
+        <SimpleTile value="two" />
       </PharosTileGroup>
       <PharosButton>Button directly below the group</PharosButton>
     </>
+  ),
+};
+
+export const Indicators: Story = {
+  render: () => (
+    <>
+      <PharosTileGroup name="tile-group-indicators-top">
+        <span slot="legend">Indicator at the top end</span>
+        <PharosTile value="one" indicatorPosition="top-end">
+          <PharosHeading slot="header" level={3} preset="2" noMargin>
+            Tile title
+          </PharosHeading>
+          Description text
+        </PharosTile>
+        <PharosTile value="two" indicatorPosition="top-end">
+          <PharosHeading slot="header" level={3} preset="2" noMargin>
+            Tile title
+          </PharosHeading>
+          Description text
+        </PharosTile>
+      </PharosTileGroup>
+
+      <PharosTileGroup name="tile-group-indicators-icon">
+        <span slot="legend">Icon shown only on the selected tile</span>
+        <PharosTile value="one" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
+          <PharosHeading slot="header" level={3} preset="2" noMargin>
+            Tile title
+          </PharosHeading>
+          Description text
+        </PharosTile>
+        <PharosTile value="two" indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
+          <PharosHeading slot="header" level={3} preset="2" noMargin>
+            Tile title
+          </PharosHeading>
+          Description text
+        </PharosTile>
+      </PharosTileGroup>
+    </>
+  ),
+};
+
+const listStyle = {
+  listStyle: 'none',
+  margin: 0,
+  padding: 0,
+  paddingTop: 'var(--pharos-spacing-one-half-x)',
+  borderTop: '1px solid var(--pharos-color-marble-gray-80)',
+  display: 'grid',
+  gap: 'var(--pharos-spacing-one-quarter-x)',
+};
+const listItemStyle = {
+  display: 'flex',
+  gap: 'var(--pharos-spacing-one-quarter-x)',
+  alignItems: 'center',
+};
+
+const RichTile = ({ value, points }: { value: string; points: string[] }) => (
+  <PharosTile value={value} indicatorIcon="checkmark-inverse" indicatorPosition="top-end">
+    <div slot="header" style={headerStackStyleReact}>
+      <span style={headerLabelStyleReact}>Label text</span>
+      <PharosHeading level={3} preset="2" noMargin>
+        Tile title
+      </PharosHeading>
+    </div>
+    <ul style={listStyle}>
+      {points.map((point, i) => (
+        <li key={i} style={listItemStyle}>
+          <PharosIcon name="checkmark-small" a11yHidden="true" />
+          {point}
+        </li>
+      ))}
+    </ul>
+  </PharosTile>
+);
+
+export const RichContent: Story = {
+  name: 'Rich content',
+  render: () => (
+    <PharosTileGroup name="tile-group-rich">
+      <span slot="legend">Tiles can hold any content, such as a header and a list</span>
+      <RichTile value="one" points={['List item', 'List item', 'List item']} />
+      <RichTile value="two" points={['List item', 'List item']} />
+    </PharosTileGroup>
   ),
 };

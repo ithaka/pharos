@@ -8,6 +8,7 @@ import { tileStyles } from './pharos-tile.css';
 
 import { FormElement } from '../base/form-element';
 import FormMixin from '../../utils/mixins/form';
+import ObserveChildrenMixin from '../../utils/mixins/observe-children';
 import ScopedRegistryMixin from '../../utils/mixins/scoped-registry';
 import { PharosIcon } from '../icon/pharos-icon';
 import type { IconName } from '../icon/pharos-icon';
@@ -33,7 +34,7 @@ export const TILE_STATE_CHANGE_EVENT = 'pharos-tile-state-change';
  *
  * @fires change - Fires when the selected state has changed (selection tiles only)
  */
-export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
+export class PharosTile extends ScopedRegistryMixin(ObserveChildrenMixin(FormMixin(FormElement))) {
   static elementDefinitions = {
     'pharos-icon': PharosIcon,
   };
@@ -97,25 +98,14 @@ export class PharosTile extends ScopedRegistryMixin(FormMixin(FormElement)) {
     return [super.styles, tileStyles];
   }
 
-  private _observer?: MutationObserver;
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-
-    // Slotted content decides which sections render, so re-render when it changes
-    this._observer = new MutationObserver(() => this.requestUpdate());
-    this._observer.observe(this, {
+  // Slotted content decides which sections render, so ObserveChildrenMixin re-renders when it changes
+  protected override get _childrenObserverOptions(): MutationObserverInit {
+    return {
       childList: true,
-      characterData: true,
       subtree: true,
-      attributes: true,
+      characterData: true,
       attributeFilter: ['slot'],
-    });
-  }
-
-  override disconnectedCallback(): void {
-    this._observer?.disconnect();
-    super.disconnectedCallback();
+    };
   }
 
   protected override firstUpdated(): void {

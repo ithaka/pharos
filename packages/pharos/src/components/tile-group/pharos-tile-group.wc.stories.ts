@@ -4,7 +4,7 @@ import { action } from 'storybook/actions';
 
 import createFormData from '../../utils/createFormData';
 import { defaultArgs, argTypes, type ComponentArgs, type StoryArgs } from './storyArgs';
-import { headerIconStyle, headerStackStyle } from '../tile/storyArgs';
+import { headerIconStyle, headerLabelStyle, headerStackStyle } from '../tile/storyArgs';
 import { configureDocsPage } from '../../utils/_storybook/docsPageConfig';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import type { ChangeEvent } from 'react';
@@ -18,7 +18,7 @@ import { PharosButton } from '../button/pharos-button';
 registerStorybookComponents([PharosTileGroup, PharosTile, PharosIcon, PharosHeading, PharosButton]);
 
 const meta = {
-  title: 'Components/Tile Group',
+  title: 'Forms/Tile Group',
   component: 'pharos-tile-group',
   argTypes,
   parameters: {
@@ -30,6 +30,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<StoryArgs>;
 
+const tile = (value: string, title: string, description = 'Description text') => html`
+  <storybook-pharos-tile value=${value}>
+    <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+      >${title}</storybook-pharos-heading
+    >
+    ${description}
+  </storybook-pharos-tile>
+`;
+
 export const Base: Story = {
   render: (args) => html`
     <storybook-pharos-tile-group
@@ -40,22 +49,11 @@ export const Base: Story = {
       .invalidated=${args.invalidated}
       .validated=${args.validated}
       .message=${args.message}
-      @change="${(e: ChangeEvent) => action('Change')((e.target as PharosTileGroup).value)}"
+      .compact=${args.compact}
     >
-      <span slot="legend">How do you want to start?</span>
-      <storybook-pharos-tile value="new">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Create a new project</storybook-pharos-heading
-        >
-        Create a new project from scratch with a pre-defined metadata template
-      </storybook-pharos-tile>
-      <storybook-pharos-tile value="interpretive">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Interpretive</storybook-pharos-heading
-        >
-        Derives historical framing and draw connections beyond what is literally visible in the item
-      </storybook-pharos-tile>
-      <storybook-pharos-tile value="seeklight">
+      <span slot="legend">Tile group legend</span>
+      ${tile('one', 'Tile title')} ${tile('two', 'Tile title')}
+      <storybook-pharos-tile value="three">
         <storybook-pharos-icon
           slot="header"
           name="gen-ai"
@@ -63,132 +61,45 @@ export const Base: Story = {
           style=${headerIconStyle}
         ></storybook-pharos-icon>
         <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Seeklight Management</storybook-pharos-heading
+          >Tile title with icon</storybook-pharos-heading
         >
-        Enable generation on project fields. Configure metadata generation output.
+        Description text
       </storybook-pharos-tile>
-      <storybook-pharos-tile value="archive" disabled>
+      <storybook-pharos-tile value="four" disabled>
         <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Archive</storybook-pharos-heading
+          >Disabled tile</storybook-pharos-heading
         >
-        Not available right now
+        Description text
       </storybook-pharos-tile>
     </storybook-pharos-tile-group>
   `,
   args: defaultArgs,
 };
 
-export const Pricing: Story = {
+export const Events: Story = {
   render: () => html`
-    <storybook-pharos-tile-group name="plan">
-      <span slot="legend">Choose a plan</span>
-      <storybook-pharos-tile
-        value="regular"
-        indicator-icon="checkmark-inverse"
-        indicator-position="top-end"
-      >
-        <div slot="header" style=${headerStackStyle}>
-          <span>Plan A</span>
-          <storybook-pharos-heading level="3" preset="2" no-margin
-            ><strong>$X</strong> / month</storybook-pharos-heading
-          >
-        </div>
-        <ul
-          style="list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pharos-color-marble-gray-80); display: grid; gap: var(--pharos-spacing-one-quarter-x); padding-top: var(--pharos-spacing-one-half-x);"
-        >
-          <li style="display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;">
-            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-            >Point A
-          </li>
-          <li style="display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;">
-            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-            >Point B
-          </li>
-          <li style="display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;">
-            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-            >Point C
-          </li>
-        </ul>
-      </storybook-pharos-tile>
-      <storybook-pharos-tile
-        value="plus"
-        indicator-icon="checkmark-inverse"
-        indicator-position="top-end"
-      >
-        <div slot="header" style=${headerStackStyle}>
-          <span>Plan B</span>
-          <storybook-pharos-heading level="3" preset="2" no-margin
-            ><strong>$X</strong> / month</storybook-pharos-heading
-          >
-        </div>
-        <ul
-          style="list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pharos-color-marble-gray-80); display: grid; gap: var(--pharos-spacing-one-quarter-x); padding-top: var(--pharos-spacing-one-half-x);"
-        >
-          <li style="display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;">
-            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-            >Point A
-          </li>
-          <li style="display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;">
-            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-            >Point B
-          </li>
-        </ul>
-      </storybook-pharos-tile>
+    <storybook-pharos-tile-group
+      name="tile-group-events"
+      @change="${(e: ChangeEvent) => action('Change')((e.target as PharosTileGroup).value)}"
+    >
+      <span slot="legend">Tile group legend</span>
+      ${tile('one', 'Tile title')} ${tile('two', 'Tile title')} ${tile('three', 'Tile title')}
     </storybook-pharos-tile-group>
   `,
+  parameters: { options: { selectedPanel: 'storybook/actions/panel' } },
 };
 
-export const IndicatorTopRight: Story = {
-  name: 'Indicator top right',
-  render: () => html`
-    <storybook-pharos-tile-group name="topright">
-      <span slot="legend">Indicator at the top right</span>
-      <storybook-pharos-tile value="one" indicator-position="top-end">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Create a new project</storybook-pharos-heading
-        >
-        Start from scratch
-      </storybook-pharos-tile>
-      <storybook-pharos-tile value="two" indicator-position="top-end">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Import a project</storybook-pharos-heading
-        >
-        Bring in an existing project
-      </storybook-pharos-tile>
-    </storybook-pharos-tile-group>
-  `,
+export const Validity: Story = {
+  ...Base,
+  args: {
+    ...Base.args,
+    invalidated: true,
+    required: true,
+    message: 'This field is required, please make a selection',
+  },
 };
 
-export const SelectedIcon: Story = {
-  name: 'Selected icon only',
-  render: () => html`
-    <storybook-pharos-tile-group name="selectedicon">
-      <span slot="legend">Only the selected tile shows an icon</span>
-      <storybook-pharos-tile
-        value="one"
-        indicator-icon="checkmark-inverse"
-        indicator-position="top-end"
-      >
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Create a new project</storybook-pharos-heading
-        >
-        Start from scratch
-      </storybook-pharos-tile>
-      <storybook-pharos-tile
-        value="two"
-        indicator-icon="checkmark-inverse"
-        indicator-position="top-end"
-      >
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Import a project</storybook-pharos-heading
-        >
-        Bring in an existing project
-      </storybook-pharos-tile>
-    </storybook-pharos-tile-group>
-  `,
-};
-
-export const Form: Story = {
+export const FormData: Story = {
   render: () => html`
     <form
       @submit=${(e: Event) => {
@@ -196,43 +107,105 @@ export const Form: Story = {
         action('Submit')(createFormData(e.target as HTMLFormElement));
       }}
     >
-      <storybook-pharos-tile-group name="features" selection="multiple">
-        <span slot="legend">Features</span>
-        <storybook-pharos-tile value="a">
-          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-            >Feature A</storybook-pharos-heading
-          >
-          First
-        </storybook-pharos-tile>
-        <storybook-pharos-tile value="b">
-          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-            >Feature B</storybook-pharos-heading
-          >
-          Second
-        </storybook-pharos-tile>
+      <storybook-pharos-tile-group name="tile-group-form" selection="multiple">
+        <span slot="legend">Tile group legend</span>
+        ${tile('one', 'Tile title')} ${tile('two', 'Tile title')} ${tile('three', 'Tile title')}
       </storybook-pharos-tile-group>
       <storybook-pharos-button type="submit">Submit</storybook-pharos-button>
     </form>
   `,
+  parameters: { options: { selectedPanel: 'storybook/actions/panel' } },
 };
 
 export const Compact: Story = {
   render: () => html`
-    <storybook-pharos-tile-group name="compact" compact>
+    <storybook-pharos-tile-group name="tile-group-compact" compact>
       <span slot="legend">Compact removes the padding below the group</span>
-      <storybook-pharos-tile value="one">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Create a new project</storybook-pharos-heading
-        >
-        Start from scratch
-      </storybook-pharos-tile>
-      <storybook-pharos-tile value="two">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Import a project</storybook-pharos-heading
-        >
-        Bring in an existing project
-      </storybook-pharos-tile>
+      ${tile('one', 'Tile title')} ${tile('two', 'Tile title')}
     </storybook-pharos-tile-group>
     <storybook-pharos-button>Button directly below the group</storybook-pharos-button>
+  `,
+};
+
+export const Indicators: Story = {
+  render: () => html`
+    <storybook-pharos-tile-group name="tile-group-indicators-top">
+      <span slot="legend">Indicator at the top end</span>
+      <storybook-pharos-tile value="one" indicator-position="top-end">
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Tile title</storybook-pharos-heading
+        >
+        Description text
+      </storybook-pharos-tile>
+      <storybook-pharos-tile value="two" indicator-position="top-end">
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Tile title</storybook-pharos-heading
+        >
+        Description text
+      </storybook-pharos-tile>
+    </storybook-pharos-tile-group>
+
+    <storybook-pharos-tile-group name="tile-group-indicators-icon">
+      <span slot="legend">Icon shown only on the selected tile</span>
+      <storybook-pharos-tile
+        value="one"
+        indicator-icon="checkmark-inverse"
+        indicator-position="top-end"
+      >
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Tile title</storybook-pharos-heading
+        >
+        Description text
+      </storybook-pharos-tile>
+      <storybook-pharos-tile
+        value="two"
+        indicator-icon="checkmark-inverse"
+        indicator-position="top-end"
+      >
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Tile title</storybook-pharos-heading
+        >
+        Description text
+      </storybook-pharos-tile>
+    </storybook-pharos-tile-group>
+  `,
+};
+
+const listStyle =
+  'list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pharos-color-marble-gray-80); display: grid; gap: var(--pharos-spacing-one-quarter-x); padding-top: var(--pharos-spacing-one-half-x);';
+const listItemStyle =
+  'display: flex; gap: var(--pharos-spacing-one-quarter-x); align-items: center;';
+
+const richTile = (value: string, label: string, points: string[]) => html`
+  <storybook-pharos-tile
+    value=${value}
+    indicator-icon="checkmark-inverse"
+    indicator-position="top-end"
+  >
+    <div slot="header" style=${headerStackStyle}>
+      <span style=${headerLabelStyle}>${label}</span>
+      <storybook-pharos-heading level="3" preset="2" no-margin>Tile title</storybook-pharos-heading>
+    </div>
+    <ul style=${listStyle}>
+      ${points.map(
+        (point) => html`
+          <li style=${listItemStyle}>
+            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
+            >${point}
+          </li>
+        `
+      )}
+    </ul>
+  </storybook-pharos-tile>
+`;
+
+export const RichContent: Story = {
+  name: 'Rich content',
+  render: () => html`
+    <storybook-pharos-tile-group name="tile-group-rich">
+      <span slot="legend">Tiles can hold any content, such as a header and a list</span>
+      ${richTile('one', 'Label text', ['List item', 'List item', 'List item'])}
+      ${richTile('two', 'Label text', ['List item', 'List item'])}
+    </storybook-pharos-tile-group>
   `,
 };

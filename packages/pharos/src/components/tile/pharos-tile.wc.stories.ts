@@ -36,6 +36,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<StoryArgs>;
 
+const gridStyle =
+  'display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--pharos-spacing-1-x);';
 const listStyle =
   'list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pharos-color-marble-gray-80); display: grid; gap: var(--pharos-spacing-one-quarter-x); padding-top: var(--pharos-spacing-one-half-x);';
 const listItemStyle =
@@ -48,229 +50,198 @@ export const Base: Story = {
       .disabled=${args.disabled}
       .indicatorPosition=${args['indicator-position'] ?? 'bottom-end'}
     >
-      <storybook-pharos-icon
-        slot="header"
-        name="gear"
-        a11y-hidden="true"
-        style=${headerIconStyle}
-      ></storybook-pharos-icon>
       <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Preservation</storybook-pharos-heading
+        >Tile title</storybook-pharos-heading
       >
-      <span slot="header" style=${headerLabelStyle}>Beta</span>
-      Enable preservation in Portico
+      Description text
     </storybook-pharos-tile>
   `,
   args: defaultArgs,
 };
 
-export const IconWithTitle: Story = {
+export const Content: Story = {
   render: () => html`
-    <storybook-pharos-tile href="#">
-      <storybook-pharos-icon
-        slot="header"
-        name="gen-ai"
-        a11y-hidden="true"
-        style=${headerIconStyle}
-      ></storybook-pharos-icon>
-      <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Seeklight Management</storybook-pharos-heading
-      >
-      Enable generation on project fields. Configure metadata generation output.
-    </storybook-pharos-tile>
-  `,
-};
-
-export const CustomIndicator: Story = {
-  name: 'Custom indicator icon',
-  render: () => html`
-    <storybook-pharos-tile
-      href="https://example.com"
-      target="_blank"
-      indicator-icon="link-external"
-    >
-      <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Open the documentation</storybook-pharos-heading
-      >
-      The icon replaces the arrow on a link tile
-    </storybook-pharos-tile>
-  `,
-};
-
-export const IconAboveTitle: Story = {
-  name: 'Icon above title',
-  render: () => html`
-    <storybook-pharos-tile href="#">
-      <div slot="header" style=${headerStackStyle}>
-        <div style=${headerRowStyle}>
-          <storybook-pharos-icon name="gear" a11y-hidden="true"></storybook-pharos-icon>
-          <span style=${headerLabelStyle}>Label text</span>
-        </div>
-        <storybook-pharos-heading level="3" preset="2" no-margin>Title</storybook-pharos-heading>
-      </div>
-      1-2 lines of descriptive, yet simple text
-    </storybook-pharos-tile>
-  `,
-};
-
-export const CustomLabel: Story = {
-  name: 'Custom label',
-  render: () => html`
-    <storybook-pharos-tile href="#">
-      <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Preservation</storybook-pharos-heading
-      >
-      <storybook-pharos-icon
-        slot="header"
-        name="checkmark-inverse"
-        a11y-title="Enabled"
-        style=${headerLabelStyle}
-      ></storybook-pharos-icon>
-      Enable preservation in Portico
-    </storybook-pharos-tile>
-  `,
-};
-
-export const WithFooter: Story = {
-  render: () => html`
-    <storybook-pharos-tile href="#">
-      <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Preservation</storybook-pharos-heading
-      >
-      Enable preservation in Portico
-      <span slot="footer" style="color: var(--pharos-color-feedback-error)"
-        >Preservation disabled</span
-      >
-    </storybook-pharos-tile>
-  `,
-};
-
-export const Disabled: Story = {
-  render: () => html`
-    <storybook-pharos-tile href="#" disabled>
-      <storybook-pharos-icon
-        slot="header"
-        name="gear"
-        a11y-hidden="true"
-        style=${headerIconStyle}
-      ></storybook-pharos-icon>
-      <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-        >Preservation</storybook-pharos-heading
-      >
-      Enable preservation in Portico
-    </storybook-pharos-tile>
-  `,
-};
-
-export const CustomContent: Story = {
-  name: 'Custom content',
-  render: () => html`
-    <storybook-pharos-tile>
-      <div slot="header" style=${headerStackStyle}>
-        <div style=${headerRowStyle}>
-          <span>Plan A</span>
-          <storybook-pharos-icon
-            name="checkmark-inverse"
-            a11y-title="Current plan"
-            style="color: var(--pharos-color-text-20);"
-          ></storybook-pharos-icon>
-        </div>
-        <storybook-pharos-heading level="3" preset="2" no-margin
-          ><strong>$X</strong> / month</storybook-pharos-heading
-        >
-      </div>
-      <ul style=${listStyle}>
-        <li style=${listItemStyle}>
-          <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-          >Point A
-        </li>
-        <li style=${listItemStyle}>
-          <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-          >Point B
-        </li>
-        <li style=${listItemStyle}>
-          <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
-          >Point C
-        </li>
-      </ul>
-    </storybook-pharos-tile>
-  `,
-};
-
-export const FlexLayout: Story = {
-  name: 'Layout: flexbox',
-  render: () => html`
-    <div style="display: flex; flex-wrap: wrap; gap: var(--pharos-spacing-1-x);">
-      <storybook-pharos-tile style="flex: 1 1 200px;" href="#">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Preservation</storybook-pharos-heading
-        >
-        Enable preservation in Portico
-      </storybook-pharos-tile>
-      <storybook-pharos-tile style="flex: 1 1 200px;" href="#">
+    <div style=${gridStyle}>
+      <storybook-pharos-tile href="#">
         <storybook-pharos-icon
           slot="header"
-          name="gen-ai"
+          name="gear"
           a11y-hidden="true"
           style=${headerIconStyle}
         ></storybook-pharos-icon>
         <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Seeklight Management</storybook-pharos-heading
+          >Icon with title</storybook-pharos-heading
         >
-        Enable generation on project fields. Configure metadata generation output.
+        Description text
       </storybook-pharos-tile>
-      <storybook-pharos-tile style="flex: 1 1 200px;" href="#">
+
+      <storybook-pharos-tile href="#">
+        <div slot="header" style=${headerStackStyle}>
+          <div style=${headerRowStyle}>
+            <storybook-pharos-icon name="gear" a11y-hidden="true"></storybook-pharos-icon>
+            <span style=${headerLabelStyle}>Label text</span>
+          </div>
+          <storybook-pharos-heading level="3" preset="2" no-margin
+            >Icon above title</storybook-pharos-heading
+          >
+        </div>
+        Description text
+      </storybook-pharos-tile>
+
+      <storybook-pharos-tile href="#">
         <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Interpretive</storybook-pharos-heading
+          >Custom label</storybook-pharos-heading
         >
-        Derives historical framing and draw connections beyond what is literally visible in the item
+        <storybook-pharos-icon
+          slot="header"
+          name="checkmark-inverse"
+          a11y-title="Enabled"
+          style=${headerLabelStyle}
+        ></storybook-pharos-icon>
+        Description text
+      </storybook-pharos-tile>
+
+      <storybook-pharos-tile href="#">
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Footer</storybook-pharos-heading
+        >
+        Description text
+        <span slot="footer" style="color: var(--pharos-color-feedback-error)">Footer text</span>
+      </storybook-pharos-tile>
+
+      <storybook-pharos-tile>
+        <div slot="header" style=${headerStackStyle}>
+          <div style=${headerRowStyle}>
+            <span>Label text</span>
+            <storybook-pharos-icon
+              name="checkmark-inverse"
+              a11y-title="Selected"
+              style="color: var(--pharos-color-text-20);"
+            ></storybook-pharos-icon>
+          </div>
+          <storybook-pharos-heading level="3" preset="2" no-margin
+            >Custom content</storybook-pharos-heading
+          >
+        </div>
+        <ul style=${listStyle}>
+          <li style=${listItemStyle}>
+            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
+            >List item
+          </li>
+          <li style=${listItemStyle}>
+            <storybook-pharos-icon name="checkmark-small" a11y-hidden="true"></storybook-pharos-icon
+            >List item
+          </li>
+        </ul>
       </storybook-pharos-tile>
     </div>
   `,
 };
 
-export const SquareTiles: Story = {
-  name: 'Layout: square tiles',
+export const Indicators: Story = {
+  render: () => html`
+    <div style=${gridStyle}>
+      <storybook-pharos-tile href="#" indicator-icon="arrow-right">
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Link tile with an indicator icon</storybook-pharos-heading
+        >
+        The icon shows that the tile is a link
+      </storybook-pharos-tile>
+
+      <storybook-pharos-tile
+        href="https://example.com"
+        target="_blank"
+        indicator-icon="link-external"
+      >
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Custom indicator icon</storybook-pharos-heading
+        >
+        The icon replaces the default arrow on a link tile
+      </storybook-pharos-tile>
+
+      <storybook-pharos-tile href="#" indicator-icon="arrow-right" indicator-position="top-end">
+        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+          >Indicator at the top end</storybook-pharos-heading
+        >
+        The icon sits in the top corner instead of the footer row
+      </storybook-pharos-tile>
+    </div>
+  `,
+};
+
+export const Layouts: Story = {
   render: () => html`
     <style>
-      .square-tiles {
+      .tile-layouts {
+        display: grid;
+        gap: var(--pharos-spacing-2-x);
+      }
+
+      .tile-layouts__flex {
         display: flex;
         flex-wrap: wrap;
         gap: var(--pharos-spacing-1-x);
       }
 
-      .square-tiles storybook-pharos-tile {
+      .tile-layouts__flex storybook-pharos-tile {
+        flex: 1 1 200px;
+      }
+
+      .tile-layouts__square {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--pharos-spacing-1-x);
+      }
+
+      .tile-layouts__square storybook-pharos-tile {
         flex: none;
         width: 200px;
         aspect-ratio: 1;
         min-width: 0;
       }
     </style>
-    <div class="square-tiles">
-      <storybook-pharos-tile href="#">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Preservation</storybook-pharos-heading
-        >
-        Enable preservation in Portico
-      </storybook-pharos-tile>
-      <storybook-pharos-tile href="#">
-        <storybook-pharos-icon
-          slot="header"
-          name="gen-ai"
-          a11y-hidden="true"
-          style=${headerIconStyle}
-        ></storybook-pharos-icon>
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Seeklight</storybook-pharos-heading
-        >
-        Enable generation on project fields
-      </storybook-pharos-tile>
-      <storybook-pharos-tile href="#">
-        <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
-          >Interpretive</storybook-pharos-heading
-        >
-        Derives historical framing
-      </storybook-pharos-tile>
+    <div class="tile-layouts">
+      <div class="tile-layouts__flex">
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Flexbox tile</storybook-pharos-heading
+          >
+          Tiles grow to share the available width
+        </storybook-pharos-tile>
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Flexbox tile</storybook-pharos-heading
+          >
+          Description text that is a little longer than the other tiles in the row
+        </storybook-pharos-tile>
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Flexbox tile</storybook-pharos-heading
+          >
+          Description text
+        </storybook-pharos-tile>
+      </div>
+
+      <div class="tile-layouts__square">
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Square tile</storybook-pharos-heading
+          >
+          Description text
+        </storybook-pharos-tile>
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Square tile</storybook-pharos-heading
+          >
+          Description text
+        </storybook-pharos-tile>
+        <storybook-pharos-tile href="#">
+          <storybook-pharos-heading slot="header" level="3" preset="2" no-margin
+            >Square tile</storybook-pharos-heading
+          >
+          Description text
+        </storybook-pharos-tile>
+      </div>
     </div>
   `,
 };

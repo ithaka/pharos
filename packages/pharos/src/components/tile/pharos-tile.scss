@@ -233,12 +233,17 @@
 }
 
 // Disabled
+:host([disabled]) {
+  pointer-events: auto;
+}
+
 :host([disabled]) .tile__link {
   pointer-events: none;
 }
 
 :host([disabled]) .tile {
   color: var(--pharos-color-text-disabled);
+  cursor: not-allowed;
   background-color: var(--pharos-form-element-color-background-disabled);
   border-color: var(--pharos-color-marble-gray-80);
 }
