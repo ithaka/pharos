@@ -146,13 +146,42 @@ describe('pharos-card', () => {
     });
   });
 
+  describe('media region', () => {
+    it('collapses when there is no media', async () => {
+      const bare: PharosCard = await fixture(
+        html`<test-pharos-card title="Bare"></test-pharos-card>`
+      );
+      expect(q(bare, '.card__media-container')).toBeNull();
+    });
+
+    it('renders for the legacy image slot, and appears when media is added later', async () => {
+      const card: PharosCard = await fixture(
+        html`<test-pharos-card title="Late"></test-pharos-card>`
+      );
+      const img = document.createElement('img');
+      img.slot = 'image';
+      img.alt = '';
+      card.appendChild(img);
+      await new Promise((r) => setTimeout(r));
+      await card.updateComplete;
+      expect(q(card, '.card__media-container')).not.toBeNull();
+    });
+
+    it('still renders the placeholder in the error state without media', async () => {
+      const card: PharosCard = await fixture(
+        html`<test-pharos-card title="Err" error></test-pharos-card>`
+      );
+      expect(q(card, '.card__fallback')).not.toBeNull();
+    });
+  });
+
   describe('layout properties', () => {
     it('applies the media ratio', async () => {
       component.mediaRatio = '1 / 1';
       await component.updateComplete;
-      expect((q(component, '.card__media') as HTMLElement).style.getPropertyValue('--_ratio')).toBe(
-        '1 / 1'
-      );
+      expect(
+        (q(component, '.card__media') as HTMLElement).style.getPropertyValue('--card-ratio')
+      ).toBe('1 / 1');
     });
 
     it('reflects orientation, variant and media fit', async () => {

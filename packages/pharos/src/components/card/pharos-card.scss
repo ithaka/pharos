@@ -3,14 +3,16 @@
 :host {
   display: block;
   width: 100%;
+  height: 100%;
   min-width: 0;
-  --_gap: var(--pharos-card-gap, var(--pharos-spacing-1-x));
+
+  --card-gap: var(--pharos-card-gap, var(--pharos-spacing-1-x));
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--_gap);
+  gap: var(--card-gap);
   height: 100%;
   position: relative;
   box-sizing: border-box;
@@ -53,7 +55,7 @@
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
-  aspect-ratio: var(--_ratio, 4 / 3);
+  aspect-ratio: var(--card-ratio, 4 / 3);
   height: var(--pharos-card-media-height, auto);
   cursor: pointer;
 }
@@ -212,6 +214,7 @@ slot[name='image']::slotted(img) {
 
   display: block;
   margin-bottom: var(--pharos-spacing-one-half-x);
+
   @include mixins.truncate-text($lines: 2);
 }
 
@@ -243,11 +246,12 @@ slot[name='image']::slotted(img) {
 
 .card__eyebrow {
   @include mixins.font-base(
-    $font-size: var(--pharos-font-size-small),
+    $font-size: var(--pharos-font-size-micro),
     $font-weight: var(--pharos-font-weight-bold),
-    $line-height: var(--pharos-line-height-small)
+    $line-height: var(--pharos-line-height-xsmall)
   );
 
+  letter-spacing: 0.04em;
   color: var(--pharos-color-text-40);
   text-transform: uppercase;
   margin-bottom: var(--pharos-spacing-one-quarter-x);

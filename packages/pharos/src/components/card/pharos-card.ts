@@ -194,6 +194,9 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   private _hasTitleSlot = false;
 
   @state()
+  private _hasMedia = false;
+
+  @state()
   private _selectableHovered = false;
 
   @state()
@@ -219,10 +222,8 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    this._hasTitleSlot = this._queryHasSlot('title');
-    this._observer = new MutationObserver(() => {
-      this._hasTitleSlot = this._queryHasSlot('title');
-    });
+    this._syncSlots();
+    this._observer = new MutationObserver(() => this._syncSlots());
     this._observer.observe(this, {
       childList: true,
       attributes: true,
@@ -258,6 +259,11 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
     if (this._filled[name] !== filled) {
       this._filled = { ...this._filled, [name]: filled };
     }
+  }
+
+  private _syncSlots(): void {
+    this._hasTitleSlot = this._queryHasSlot('title');
+    this._hasMedia = this._queryHasSlot('media') || this._queryHasSlot('image');
   }
 
   private _queryHasSlot(name: string): boolean {
@@ -427,6 +433,10 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
       : html`<slot name="media"><slot name="image"></slot></slot>`;
     // Selection takes the click, so the anchor is only rendered when the media can navigate.
     const href = this._viaCard ? undefined : this._href;
+    // With no media to show, the region collapses instead of leaving an empty box.
+    if (!this._hasMedia && !this.error && !this.selectable) {
+      return html`${nothing}`;
+    }
     const selectableBg =
       (this._subtleSelectHover || this._viaCard || this._disabledSelectable) && !this.selected;
 
@@ -444,7 +454,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
           'card__media--select-hover': this._selectableCardHover && !this.selected,
           'card__media--error': this.error,
         })}
-        style=${styleMap({ '--_ratio': this.mediaRatio })}
+        style=${styleMap({ '--card-ratio': this.mediaRatio })}
       >
         ${
           href
