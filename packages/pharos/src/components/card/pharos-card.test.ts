@@ -120,12 +120,6 @@ describe('pharos-card', () => {
       const alias = q(card, 'slot[name="action-button"]') as HTMLSlotElement;
       expect(alias.assignedElements({ flatten: true }).length).toBe(1);
     });
-
-    it('renders the deprecated action-menu button when no actions are slotted', async () => {
-      component.actionMenu = 'menu';
-      await component.updateComplete;
-      expect(q(component, 'pharos-button')?.getAttribute('a11y-label')).toBe('More actions');
-    });
   });
 
   describe('error state', () => {
@@ -429,7 +423,6 @@ describe('pharos-card', () => {
       ['disabled', 'link="/item" disabled'],
       ['checkbox selection', 'link="/item" selectable select-on="checkbox"'],
       ['selected', 'selectable selected'],
-      ['deprecated action menu', 'link="/item" action-menu="m"'],
     ];
     for (const [name, attrs] of cases) {
       it(`is accessible: ${name}`, async () => {

@@ -6,7 +6,6 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { property, state, query } from 'lit/decorators.js';
 import type { TemplateResult, CSSResultArray } from 'lit';
 import { cardStyles } from './pharos-card.css';
-import type { PharosDropdownMenu } from '../dropdown-menu/pharos-dropdown-menu';
 import type { HeadingLevel, HeadingPreset } from '../heading/pharos-heading';
 export type { HeadingLevel, HeadingPreset };
 
@@ -182,14 +181,6 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   @property({ type: Boolean, reflect: true, attribute: 'indicate-link-visited' })
   public indicateLinkVisited = false;
 
-  /**
-   * @deprecated Place a trigger in the `actions` slot instead.
-   * The id of a dropdown menu to open from a built-in "More actions" button.
-   * @attr action-menu
-   */
-  @property({ type: String, reflect: true, attribute: 'action-menu' })
-  public actionMenu?: string;
-
   @state()
   private _hasTitleSlot = false;
 
@@ -361,13 +352,6 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
     this.dispatchEvent(new CustomEvent('pharos-card-media-mouseleave'));
   }
 
-  private _handleActionMenuClick(e: MouseEvent): void {
-    const menu: PharosDropdownMenu | null = document.querySelector(
-      `[data-pharos-component="PharosDropdownMenu"]#${this.actionMenu}`
-    );
-    menu?.openWithTrigger(e.target as PharosButton);
-  }
-
   private _renderFallback(): TemplateResult {
     return html`<slot name="media-fallback">
       <div class="card__fallback">
@@ -523,21 +507,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
 
   private _renderActions(): TemplateResult {
     return html`<div class="card__actions">
-      <slot name="actions"
-        ><slot name="action-button"
-          >${
-            this.actionMenu
-              ? html`<pharos-button
-                  icon="ellipses-vertical"
-                  variant="subtle"
-                  icon-condensed
-                  a11y-label="More actions"
-                  @click=${this._handleActionMenuClick}
-                ></pharos-button>`
-              : nothing
-          }</slot
-        ></slot
-      >
+      <slot name="actions"><slot name="action-button"></slot></slot>
     </div>`;
   }
 
