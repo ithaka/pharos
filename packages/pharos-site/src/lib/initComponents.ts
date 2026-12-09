@@ -8,6 +8,7 @@ const COMPONENT_NAMES = [
   'PharosBreadcrumb',
   'PharosBreadcrumbItem',
   'PharosButton',
+  'PharosCard',
   'PharosCheckbox',
   'PharosCheckboxGroup',
   'PharosCoachMark',

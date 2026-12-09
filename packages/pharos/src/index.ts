@@ -2,6 +2,7 @@ export { PharosAlert } from './components/alert/pharos-alert';
 export { PharosBreadcrumb } from './components/breadcrumb/pharos-breadcrumb';
 export { PharosBreadcrumbItem } from './components/breadcrumb/pharos-breadcrumb-item';
 export { PharosButton } from './components/button/pharos-button';
+export { PharosCard } from './components/card/pharos-card';
 export { PharosCheckbox } from './components/checkbox/pharos-checkbox';
 export { PharosCheckboxGroup } from './components/checkbox-group/pharos-checkbox-group';
 export { PharosCoachMark } from './components/coach-mark/pharos-coach-mark';

@@ -1,0 +1,395 @@
+---
+title: 'Card'
+description: 'Cards group media, a title, supporting details and actions about a single item.'
+---
+
+import Example from '@components/markdown/Example.astro';
+import BestPractices from '@components/BestPractices.astro';
+import Canvas from '@components/Canvas.astro';
+import collection5 from '@images/components/image-card/collection_5.png';
+import { Image } from 'astro:assets';
+
+<Example storyBookType="components" componentTitle="Card">
+  <site-pharos-card title="South Hall" link="#" style="max-width: 16rem;">
+    <Image src={collection5} alt="" slot="media" />
+    <span slot="eyebrow">Image</span>
+    <div slot="metadata">Tubby, William Bunker (American architect,...</div>
+    <div slot="metadata">1889-1892 (creation)</div>
+    <div slot="metadata">
+      From the <site-pharos-link href="#">Collection title</site-pharos-link>
+    </div>
+  </site-pharos-card>
+</Example>
+
+## Usage
+
+### When to use
+
+Use a card to present a preview of one item, such as a document, image, collection or
+saved list, and to link to or act on that item. A card is a content-agnostic container: you decide
+what goes in each region by filling its slots.
+
+Cards replace the [image card](/components/image-card). If a card in your product is mostly an
+image with a caption, a card is still the right choice. See [Migrating from image card](#migrating-from-image-card).
+
+### When not to use
+
+- To lay out a whole page section or a form. Use the layout component.
+- To show a list of plain text links. Use a list of links.
+- To group content that has no single subject or destination.
+
+### Anatomy
+
+A card is made of up to five regions, top to bottom (or media first, then content, when
+horizontal). Every region is optional and collapses when empty, so no spacing is left behind.
+
+1. **Media**: an image or other visual. Can carry an always-visible overlay, and with `subtle`, the title and metadata on hover.
+2. **Eyebrow**: a short label above the title, such as a content type.
+3. **Title** and **actions**: the heading, with controls aligned to its end.
+4. **Body and metadata**: free-form content, followed by smaller secondary details.
+5. **Footer**: content pinned to the bottom edge, so a row of cards of unequal height stays aligned.
+
+## Best practices
+
+<BestPractices>
+  <Fragment slot="do">
+
+    - Give every card in a group the same heading level and the same regions
+    - Put cards in a list element, or use the layout component, to present a group of cards
+    - Make the title the name of the item, and keep it to two lines
+    - Use the `actions` slot for controls that operate on the item
+
+  </Fragment>
+  <Fragment slot="dont">
+
+    - Put a link, a selection toggle and a menu all on the same card unless each has a distinct job
+    - Nest interactive content inside the `title` slot
+    - Hide information that is needed to understand the item behind `subtle`
+    - Provide more than three lines of metadata
+
+  </Fragment>
+</BestPractices>
+
+## Content guidelines
+
+### Media
+
+Provide media with enough resolution for its rendered size. Informative images need alternative
+text. If the title already says what the image shows, use an empty `alt` so it is not read twice.
+
+### Title
+
+The title identifies the item. Use the `title` property for plain text, or the `title` slot for
+formatted text. The card renders the heading, link and truncation for you in both cases.
+
+### Metadata
+
+Metadata is secondary: creator, date, count, source. Each slotted child is stacked with a small
+gap. Truncate long values to a single line in your own markup if the layout needs it.
+
+## Behavior
+
+This section is the contract for how a card behaves. It is the same across every orientation and
+variant.
+
+### Slots
+
+| Slot             | Purpose                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| `media`          | The visual. An `<img>` fills the area (see `media-fit`); any other element fills it as is.   |
+| `media-fallback` | Replaces the default placeholder shown in the media area while `error` is set.               |
+| `overlay`        | Always-visible content layered over the media, such as a badge or count.                     |
+| `eyebrow`        | A short label above the title.                                                               |
+| `title`          | Rich title content. Used only when the `title` property is empty.                            |
+| `actions`        | Controls beside the title. Always above the card's own click targets.                        |
+| default          | Body content.                                                                                |
+| `metadata`       | Secondary details in smaller, muted text. With `subtle`, shown in the hover overlay instead.  |
+| `footer`         | Content pinned to the bottom of the card.                                                    |
+
+The `image` and `action-button` slot names from the image card still work and behave as aliases of
+`media` and `actions`. Prefer the new names in new code.
+
+### Properties
+
+| Attribute       | Values                          | Default       | Notes                                                                                   |
+| --------------- | ------------------------------- | ------------- | --------------------------------------------------------------------------------------- |
+| `title`         | string                          |               | Plain text title. Falls back to the `title` slot.                                       |
+| `link`          | URL                             | none          | Makes the title and media links. See [Linking](#linking).                               |
+| `heading-level` | 1 to 6                          | 3             | Semantic level of the title.                                                            |
+| `heading-preset`| any heading preset              | `1--bold`     | Visual size of the title, independent of its level.                                     |
+| `orientation`   | `vertical`, `horizontal`        | `vertical`    | Horizontal places media at the start.                                                   |
+| `source-type`   | string                          |               | Label above the title. The `eyebrow` slot takes precedence.                             |
+| `subtle`        | boolean                         | false         | Title and metadata show as an overlay on the media while it is hovered or focused. See [Subtle](#subtle). |
+| `variant`       | `plain`, `outlined`             | `plain`       | `outlined` adds a border and padding.                                                   |
+| `media-ratio`   | CSS `aspect-ratio` value        | `4 / 3`       | Use the `--pharos-card-media-height` property instead for a fixed height.               |
+| `media-fit`     | `cover`, `contain`              | `cover`       | `cover` crops to fill. `contain` shows the whole image, aligned to the bottom edge.     |
+| `error`         | boolean                         | false         | Media is unavailable. Shows the `media-fallback` slot or a default placeholder.         |
+| `selectable`    | boolean                         | false         | Renders a selection checkbox.                                                           |
+| `selected`      | boolean                         | false         | Requires `selectable`. Setting it on a card that is not selectable throws.              |
+| `select-on`     | `card`, `checkbox`              | `card`        | What toggles selection. See [Selection](#selection).                                    |
+| `select-label`  | string                          | "Select" + title | Accessible name of the checkbox.                                                     |
+| `disabled`      | boolean                         | false         | See [Disabled](#disabled).                                                              |
+| `indicate-link-visited` | boolean                 | false         | Shows visited styling on the title link.                                                |
+
+### CSS custom properties
+
+| Property                      | Effect                                                    |
+| ----------------------------- | --------------------------------------------------------- |
+| `--pharos-card-media-height`  | Fixed height of the media area. Overrides `media-ratio`.  |
+| `--pharos-card-media-width`   | Width of the media when horizontal. Defaults to `40%`.    |
+| `--pharos-card-gap`           | Space between the media and content regions.              |
+
+### Events
+
+| Event                  | When                                             | Detail                                |
+| ---------------------- | ------------------------------------------------ | ------------------------------------- |
+| `pharos-card-selected` | The user toggles selection. Bubbles and composed.| `{ selected: boolean, event: Event }` |
+| `pharos-card-media-mouseenter` | The pointer enters the media. Not fired while disabled. |  |
+| `pharos-card-media-mouseleave` | The pointer leaves the media. Not fired while disabled. |  |
+
+The event fires only for user interaction, never when `selected` is set from code, and never when
+the card is disabled.
+
+### Linking and hover
+
+When `link` is set, the title is a link and the media is wrapped in a native anchor to the same
+destination. The anchor around the media is removed from the tab order and hidden from assistive
+technology, because the title link already names the destination. This gives the media native
+link behavior, including open in new tab, modified clicks and the context menu, with no script.
+
+Hovering the media puts the title link in its hover state, so the image and title read as one link.
+Hovering the media also fires `pharos-card-media-mouseenter`, and leaving fires
+`pharos-card-media-mouseleave`. None of this happens while the card is disabled.
+
+Controls in the `actions` slot sit above the media and are never swallowed by it.
+
+When `link` is not set, or the card is disabled, the title has no destination and the media is not
+a link.
+
+### Selection
+
+A card with `selectable` shows a checkbox in the corner of the media. The checkbox is the
+accessible control in both modes.
+
+**`select-on="card"`** (default). A click on the media or the title toggles selection and
+suppresses link navigation, and the checkbox is always visible. The media shows a gray background,
+which darkens on hover (including hover of the title row) until the card is selected. Clicks on
+metadata and on controls in `actions` keep their own behavior and do not toggle.
+
+**`select-on="checkbox"`**. The checkbox is hidden until the media or title row is hovered, the
+checkbox is focused, or the card is selected. While unselected only the checkbox toggles and the
+link works as usual. Once selected, a click on the media or title toggles it off, as it does in
+card mode. Use this when a card is both something to open and something to collect.
+
+A selected card shows a white background, an outline around its media and padding around the image.
+Selection state is owned by the card and reflected on `selected`; listen for
+`pharos-card-selected` to mirror it into your own state.
+
+### Subtle
+
+With `subtle`, the title and metadata are not shown below the card. They appear as an overlay on the
+media when it is hovered, and when any control in the card receives keyboard focus. The overlay can
+be dismissed with <kbd>Escape</kbd> without moving the pointer or focus, and returns when the
+pointer or focus leaves and re-enters. When `subtle` is combined with `selectable`, the overlay
+shows only while the card is unselected (and only with `select-on="checkbox"`); once selected, the
+overlay and metadata are hidden.
+
+The overlay is a presentation aid. Because the title and metadata are in the DOM, assistive
+technology still reads them. Do not rely on `subtle` for information a sighted pointer user must
+find without hovering.
+
+### Error
+
+With `error` set, the media area shows the `media-fallback` slot, or a default placeholder with a
+text alternative if the slot is empty. The rest of the card is unaffected and still works.
+
+### Disabled
+
+A disabled card cannot be linked to, selected or activated. Its title is muted, the media is dimmed,
+its checkbox is disabled and no events fire. Controls in the `actions` slot are not managed by the
+card; disable them yourself if they should not work.
+
+## Variants
+
+### Plain
+
+The default. No border or padding, so the card sits directly on the page surface.
+
+<Canvas>
+  <site-pharos-card title="Card title" link="#" style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+    <div slot="metadata">1889-1892 (creation)</div>
+  </site-pharos-card>
+</Canvas>
+
+### Outlined
+
+Adds a border and inner padding. Use it when cards sit on a page with other bordered content or
+carry body text and a footer.
+
+<Canvas>
+  <site-pharos-card title="Card title" link="#" variant="outlined" style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+    <div slot="metadata">1889-1892 (creation)</div>
+  </site-pharos-card>
+</Canvas>
+
+### Horizontal
+
+Places the media at the start with content beside it. Use it in wide columns and dense lists.
+
+<Canvas>
+  <site-pharos-card
+    title="Pratt Institute Buildings"
+    link="#"
+    orientation="horizontal"
+    variant="outlined"
+    heading-level="2"
+    style="max-width: 28rem;"
+  >
+    <Image src={collection5} alt="" slot="media" />
+    <strong slot="metadata">452 items</strong>
+    <div slot="metadata">Collection description goes here.</div>
+  </site-pharos-card>
+</Canvas>
+
+### Without media
+
+When the `media` slot is empty, the media region is not rendered.
+
+<Canvas>
+  <site-pharos-card title="Reading list" link="#" variant="outlined" style="max-width: 16rem;">
+    <p style="margin: 0;">Body content takes the place of media.</p>
+    <div slot="metadata">24 items</div>
+  </site-pharos-card>
+</Canvas>
+
+## States
+
+### Selectable
+
+<Canvas>
+  <site-pharos-card title="Select the whole card" selectable style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+  </site-pharos-card>
+  <site-pharos-card title="Select with the checkbox" link="#" selectable select-on="checkbox" style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+  </site-pharos-card>
+</Canvas>
+
+### Subtle
+
+<Canvas>
+  <site-pharos-card title="Card title" link="#" subtle style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+    <div slot="metadata">Tubby, William Bunker (American architect,...</div>
+    <div slot="metadata">1889-1892 (creation)</div>
+  </site-pharos-card>
+</Canvas>
+
+### Error
+
+<Canvas>
+  <site-pharos-card title="Card title" link="#" error style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+  </site-pharos-card>
+</Canvas>
+
+### Disabled
+
+<Canvas>
+  <site-pharos-card title="Card title" link="#" disabled style="max-width: 12rem;">
+    <Image src={collection5} alt="" slot="media" />
+  </site-pharos-card>
+</Canvas>
+
+## Migrating from image card
+
+The card covers everything the image card does. Most migrations are an element rename and a few
+attribute changes. The image card will stay available through a deprecation period.
+
+### What the image card did
+
+For reference, the image card rendered an image with a title link, optional source type and
+metadata, and had five variants. Hover of the image highlighted the title link. Selectable variants
+rendered a checkbox and toggled on any click of the card, suppressing link navigation. `subtle`
+moved the title and metadata into a hover overlay. `subtle-select` limited selection to the
+checkbox. Clicking the image navigated with `document.location`. It fired
+`pharos-image-card-selected`, `pharos-image-card-image-mouseenter` and
+`pharos-image-card-image-mouseleave`.
+
+### Mapping
+
+| Image card                                | Card                                                                                   |
+| ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| `<pharos-image-card>`                     | `<pharos-card>`                                                                        |
+| `slot="image"`                            | `slot="media"` (old name still works)                                                  |
+| `slot="action-button"`                    | `slot="actions"` (old name still works)                                                |
+| `slot="metadata"`, `slot="title"`, `slot="overlay"` | Unchanged                                                                    |
+| `action-menu="id"`                        | Removed. Slot a `pharos-button` into `actions` and open the menu yourself.             |
+| `source-type="Article"`                   | Unchanged, or `<span slot="eyebrow">Article</span>`                                    |
+| `variant="base"`                          | `media-fit="contain"` and `style="--pharos-card-media-height: 14rem"`                  |
+| `variant="collection"`                    | `heading-preset="2"`; the media defaults (`cover`, `4 / 3`) already match              |
+| `variant="promotional"`                   | `heading-preset="4"`, `media-fit="contain"` (approximate: the media is a fixed ratio, not natural height) |
+| `variant="selectable"`                    | `selectable`                                                                           |
+| `variant="selectable-collection"`         | `selectable`                                                                           |
+| `subtle-select`                           | `select-on="checkbox"`                                                                 |
+| `subtle`                                  | `subtle`                                                                               |
+| `heading-level`, `link`, `error`, `disabled`, `indicate-link-visited` | Unchanged                                                  |
+| `selected`                                | Unchanged, but now requires `selectable`                                               |
+| `image-link-label`                        | Removed. The title is the link label.                                                  |
+| `pharos-image-card-selected`              | `pharos-card-selected`, with `detail.selected` instead of `detail.cardSelected`        |
+| `pharos-image-card-image-mouseenter` / `-mouseleave` | `pharos-card-media-mouseenter` / `-mouseleave`                                |
+
+### Behavior that changed
+
+- Hover, selection, `subtle` and error states are meant to match the image card. Report any difference as a bug.
+- The media is a native link, not a click handler, so modified clicks and context menus work.
+- Empty regions collapse. The image card reserved space for a missing image; the card does not.
+- Sizing is set by `media-fit`, `media-ratio` and `--pharos-card-media-height` instead of `variant`. The card defaults to the former collection look (`cover`, `4 / 3`).
+- `selected` without `selectable` throws, as the image card did. There is no `variant` validation, since variants no longer exist.
+- A disabled card has no link destination at all, rather than a link with pointer events turned off.
+
+## Accessibility
+
+### Relevant WCAG guidelines
+
+- [1.3.1 Info and Relationships (A)](https://www.w3.org/WAI/WCAG21/Understanding/info-and-relationships.html)
+- [1.1.1 Non-text Content (A)](https://www.w3.org/WAI/WCAG21/Understanding/non-text-content.html)
+- [2.1.1 Keyboard (A)](https://www.w3.org/WAI/WCAG21/Understanding/keyboard.html)
+- [2.4.4 Link Purpose, In Context (A)](https://www.w3.org/WAI/WCAG21/Understanding/link-purpose-in-context.html)
+- [4.1.2 Name, Role, Value (A)](https://www.w3.org/WAI/WCAG21/Understanding/name-role-value.html)
+
+### Importance
+
+A card presents one item, so assistive technology users need to find where it starts, what it is
+called, and what they can do with it, without hearing the same destination twice.
+
+### Code expectations
+
+- Give every card in a group the same heading level.
+- Put cards in a list (`<li>` elements) so users hear how many there are.
+- Give informative media alternative text, and an empty `alt` when it only repeats the title.
+- The title is the accessible name of the link. Make it describe the destination.
+- Do not put interactive elements in the `title` slot. The title is wrapped in a link.
+- In `select-on="card"`, a title link does not navigate. Prefer `select-on="checkbox"` if people also need to open the item.
+- Do not rely on `subtle` for essential information. The overlay is only visible on hover and focus.
+- Give controls in `actions` their own accessible names that name the item, such as "More actions for South Hall".
+- Set `select-label` when the title is not enough to name the item.
+
+### Expected actions
+
+#### Screen reader
+
+- Reaches the title as a heading, then as a link when `link` is set.
+- The media link is skipped, since it is hidden from assistive technology.
+- A selectable card is announced with the checkbox, its label and its checked state.
+
+#### Keyboard
+
+- <kbd>Tab</kbd>: moves to the checkbox (when selectable), then the title link, then the actions
+- <kbd>Shift</kbd> + <kbd>Tab</kbd>: moves to the previous control
+- <kbd>Enter</kbd>: follows the title link, or activates the focused action
+- <kbd>Space</kbd>: toggles the checkbox
+- <kbd>Escape</kbd>: dismisses the `subtle` overlay
+- Focusing any control in the card shows the `subtle` overlay and, with `select-on="checkbox"`, the checkbox
