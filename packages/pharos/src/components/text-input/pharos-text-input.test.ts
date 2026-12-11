@@ -57,7 +57,7 @@ describe('pharos-text-input', () => {
       </test-pharos-text-input>
     `);
     expect(component).toEqualDom(
-      `<test-pharos-text-input data-pharos-component="PharosTextInput" message="" name="" placeholder="" size="large" type="text" value="" variant="primary"><span slot="label">I am a label</span></test-pharos-text-input>`
+      `<test-pharos-text-input data-pharos-component="PharosTextInput" message="" name="" placeholder="" type="text" value="" variant="primary"><span slot="label">I am a label</span></test-pharos-text-input>`
     );
   });
 
@@ -174,6 +174,19 @@ describe('pharos-text-input', () => {
     expect(error.message).toContain(
       'fake is not a valid text input type. Valid types are: email, hidden, number, password, search, tel, text, url'
     );
+  });
+
+  it('defaults to the large size', async () => {
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
   });
 
   it('throws an error for an invalid size value', async () => {

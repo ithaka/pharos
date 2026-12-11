@@ -44,7 +44,7 @@ export class PharosSelect extends ScopedRegistryMixin(
    * Indicates the size of the select. Use `medium` to align with a default (non-large) button.
    * @attr size
    */
-  @property({ type: String, reflect: true })
+  @property({ type: String, reflect: true, useDefault: true })
   public size: SelectSize = 'large';
 
   @query('#select-element')

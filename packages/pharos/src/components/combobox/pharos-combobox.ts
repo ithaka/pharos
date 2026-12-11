@@ -82,7 +82,7 @@ export class PharosCombobox extends ScopedRegistryMixin(FormMixin(FormElement)) 
    * Indicates the size of the combobox. Use `medium` to align with a default (non-large) button.
    * @attr size
    */
-  @property({ type: String, reflect: true })
+  @property({ type: String, reflect: true, useDefault: true })
   public size: ComboboxSize = 'large';
 
   /**

@@ -63,7 +63,16 @@ describe('pharos-select', () => {
   });
 
   it('defaults to the large size', async () => {
-    expect(component.getAttribute('size')).toBe('large');
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
   });
 
   it('throws an error for an invalid size value', async () => {

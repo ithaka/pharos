@@ -3,6 +3,7 @@ import { html } from 'lit/static-html.js';
 
 import { fixture } from '../../test/fixture';
 import type { PharosInputGroup } from './pharos-input-group';
+import type { PharosInputGroupSelect } from './pharos-input-group-select';
 
 describe('pharos-input-group', () => {
   let component: PharosInputGroup;
@@ -18,6 +19,67 @@ describe('pharos-input-group', () => {
 
   it('is accessible', async () => {
     await expect(component).toBeAccessible();
+  });
+
+  it('passes its size to a slotted input group select', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group size="medium">
+        <span slot="label">Search</span>
+        <test-pharos-input-group-select hide-label>
+          <span slot="label">Scope</span>
+          <option value="">Search all content</option>
+        </test-pharos-input-group-select>
+      </test-pharos-input-group>
+    `);
+    const select = component.querySelector(
+      'test-pharos-input-group-select'
+    ) as PharosInputGroupSelect;
+
+    await vi.waitFor(() => {
+      expect(select.size).toBe('medium');
+    });
+  });
+
+  it('updates the size of a slotted input group select when its size changes', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group size="medium">
+        <span slot="label">Search</span>
+        <test-pharos-input-group-select hide-label>
+          <span slot="label">Scope</span>
+          <option value="">Search all content</option>
+        </test-pharos-input-group-select>
+      </test-pharos-input-group>
+    `);
+    const select = component.querySelector(
+      'test-pharos-input-group-select'
+    ) as PharosInputGroupSelect;
+    await vi.waitFor(() => {
+      expect(select.size).toBe('medium');
+    });
+
+    component.size = 'large';
+    await component.updateComplete;
+
+    expect(select.size).toBe('large');
+  });
+
+  it('keeps a slotted input group select large when the group is prominent', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group size="medium" variant="prominent">
+        <span slot="label">Search</span>
+        <test-pharos-input-group-select size="medium" hide-label>
+          <span slot="label">Scope</span>
+          <option value="">Search all content</option>
+        </test-pharos-input-group-select>
+      </test-pharos-input-group>
+    `);
+    const select = component.querySelector(
+      'test-pharos-input-group-select'
+    ) as PharosInputGroupSelect;
+
+    await vi.waitFor(() => {
+      expect(select.size).toBe('large');
+    });
   });
 
   it('adjusts its padding when elements are appended to the group', async () => {

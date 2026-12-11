@@ -102,7 +102,7 @@ export class PharosTextInput extends ScopedRegistryMixin(FormMixin(FormElement))
    * Has no effect on the `prominent` variant.
    * @attr size
    */
-  @property({ type: String, reflect: true })
+  @property({ type: String, reflect: true, useDefault: true })
   public size: TextInputSize = 'large';
 
   /**

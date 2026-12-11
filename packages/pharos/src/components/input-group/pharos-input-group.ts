@@ -3,6 +3,7 @@ import { query, state } from 'lit/decorators.js';
 import type { TemplateResult, CSSResultArray, PropertyValues } from 'lit';
 import { inputGroupStyles } from './pharos-input-group.css';
 import { PharosTextInput } from '../text-input/pharos-text-input';
+import type { PharosInputGroupSelect } from './pharos-input-group-select';
 import type {
   TextInputType,
   TextInputAutocomplete,
@@ -50,6 +51,12 @@ export class PharosInputGroup extends PharosTextInput {
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
+    if (changedProperties.has('size') || changedProperties.has('variant')) {
+      // The size changes the size of slotted elements, so update and measure them again
+      this._updateAppendPadding();
+      this._updatePrependPadding();
+    }
+
     if (changedProperties.has('_prependGroupWidth')) {
       const updatedPaddingLeft =
         this.variant === 'prominent' ? PharosSpacing1X : PharosSpacingThreeQuartersX;
@@ -83,12 +90,26 @@ export class PharosInputGroup extends PharosTextInput {
     `;
   }
 
+  /**
+   * Gives slotted input group selects the same size as the group, so they fill its height.
+   */
+  private _syncSelectSize(): void {
+    const size = this.variant === 'prominent' ? 'large' : this.size;
+    this.querySelectorAll<PharosInputGroupSelect>(
+      ':scope > [data-pharos-component="PharosInputGroupSelect"]'
+    ).forEach((select) => {
+      select.size = size;
+    });
+  }
+
   private async _updateAppendPadding(): Promise<void> {
+    this._syncSelectSize();
     await new Promise((resolve) => requestAnimationFrame(resolve));
     this._appendGroupWidth = this._appendGroup.getBoundingClientRect().width;
   }
 
   private async _updatePrependPadding(): Promise<void> {
+    this._syncSelectSize();
     await new Promise((resolve) => requestAnimationFrame(resolve));
     this._prependGroupWidth = this._prependGroup.getBoundingClientRect().width;
   }
