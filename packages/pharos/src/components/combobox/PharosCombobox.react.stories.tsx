@@ -163,6 +163,37 @@ export const SearchMode: Story = {
   ),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridGap: '1rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosCombobox name="large" placeholder="Large (default)">
+          <span slot="label">Large combobox</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </PharosCombobox>
+        <PharosButton large>Apply</PharosButton>
+      </div>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosCombobox name="medium" size="medium" value="1">
+          <span slot="label">Medium combobox with a selection</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </PharosCombobox>
+        <PharosButton>Apply</PharosButton>
+      </div>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosCombobox name="medium-search" size="medium" searchMode placeholder="Search...">
+          <span slot="label">Medium combobox in search mode</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </PharosCombobox>
+        <PharosButton>Go</PharosButton>
+      </div>
+    </div>
+  ),
+};
+
 export const Validity: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gridTemplateColumns: '300px' }}>
