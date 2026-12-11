@@ -78,6 +78,16 @@ describe('pharos-input-group', () => {
     expect(selectPadding(component)).toBe('7px');
   });
 
+  it('fits a focused slotted input group select to its height when the select size is smaller', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('', 'size="medium"'))}`);
+    const select = component.querySelector(
+      'test-pharos-input-group-select'
+    ) as PharosInputGroupSelect;
+    (select.renderRoot.querySelector('#select-element') as HTMLSelectElement).focus();
+
+    expect(selectPadding(component)).toBe('7px');
+  });
+
   it('keeps a slotted input group select large when the group is prominent', async () => {
     component = await fixture(
       html`${unsafeStatic(selectGroup('size="medium" variant="prominent"'))}`

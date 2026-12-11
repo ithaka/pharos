@@ -252,15 +252,14 @@
   }
 }
 
+// Keep the search button inside the field's border, like the clear button
 :host([size='medium']) .search__button {
-  --pharos-button-padding-base: calc(var(--pharos-spacing-one-quarter-x) - 1px);
+  --pharos-button-padding-base: var(--pharos-spacing-one-eighth-x);
 
-  padding: 0;
+  padding: calc(var(--pharos-spacing-one-eighth-x) - 1px);
 }
 
 :host([size='medium'][invalidated]) .search__button {
-  --pharos-button-padding-base: calc(var(--pharos-spacing-one-quarter-x) - 2px);
-
   padding: 0;
 }
 

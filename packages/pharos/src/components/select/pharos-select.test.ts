@@ -122,6 +122,19 @@ describe('pharos-select', () => {
     expect(window.getComputedStyle(select).paddingTop).toBe('3px');
   });
 
+  it('reduces its medium vertical padding for the thicker border when focused', async () => {
+    component = await fixture(html`
+      <test-pharos-select size="medium" style=${tokens}>
+        <span slot="label">test</span>
+        <option value="1">Option 1</option>
+      </test-pharos-select>
+    `);
+    const element = component.renderRoot.querySelector('#select-element') as HTMLSelectElement;
+    element.focus();
+
+    expect(window.getComputedStyle(element).paddingTop).toBe('3px');
+  });
+
   it('throws an error for an invalid size value', async () => {
     const error = await errorFixture(html`
       <test-pharos-select size="fake"><span slot="label">I am a label</span></test-pharos-select>

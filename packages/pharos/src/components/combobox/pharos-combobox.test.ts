@@ -164,11 +164,11 @@ describe('pharos-combobox', () => {
     await searchButton.updateComplete;
     const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
 
-    expect(window.getComputedStyle(searchButton).paddingTop).toBe('0px');
-    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('3px');
+    expect(window.getComputedStyle(searchButton).paddingTop).toBe('1px');
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
   });
 
-  it('shrinks its search button further for the thicker border when invalidated', async () => {
+  it('removes the search button inset for the thicker border when invalidated', async () => {
     component = await fixture(html`
       <test-pharos-combobox size="medium" search-mode invalidated style=${tokens}>
         <span slot="label">I am a label</span>
@@ -179,6 +179,7 @@ describe('pharos-combobox', () => {
     await searchButton.updateComplete;
     const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
 
+    expect(window.getComputedStyle(searchButton).paddingTop).toBe('0px');
     expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
   });
 
@@ -213,6 +214,19 @@ describe('pharos-combobox', () => {
     ) as PharosButton;
 
     expect(window.getComputedStyle(clearButton).right).toBe('38px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when focused', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const element = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    element.focus();
+
+    expect(window.getComputedStyle(element).paddingTop).toBe('3px');
   });
 
   it('throws an error for an invalid size value', async () => {

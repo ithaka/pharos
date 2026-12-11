@@ -244,6 +244,18 @@ describe('pharos-text-input', () => {
     expect(window.getComputedStyle(input).paddingTop).toBe('16px');
   });
 
+  it('reduces its medium vertical padding for the thicker border when focused', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const element = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    element.focus();
+
+    expect(window.getComputedStyle(element).paddingTop).toBe('3px');
+  });
+
   it('throws an error for an invalid size value', async () => {
     const error = await errorFixture(html`
       <test-pharos-text-input size="fake"
