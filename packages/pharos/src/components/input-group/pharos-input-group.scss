@@ -57,6 +57,8 @@ slot:not([name])::slotted([data-pharos-component='PharosIcon']:last-child) {
 }
 
 :host([size='medium']:not([variant='prominent'])) {
+  --pharos-input-group-select-padding-block: var(--pharos-spacing-one-quarter-x);
+
   slot::slotted([data-pharos-component='PharosButton']) {
     --pharos-button-padding-base: var(--pharos-spacing-one-eighth-x);
   }

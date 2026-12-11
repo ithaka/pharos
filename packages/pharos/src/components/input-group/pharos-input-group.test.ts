@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { html } from 'lit/static-html.js';
+import { html, unsafeStatic } from 'lit/static-html.js';
 
 import { fixture } from '../../test/fixture';
 import type { PharosInputGroup } from './pharos-input-group';
 import type { PharosInputGroupSelect } from './pharos-input-group-select';
+import type { PharosButton } from '../button/pharos-button';
 
 describe('pharos-input-group', () => {
   let component: PharosInputGroup;
+
+  // The design tokens aren't loaded in tests, so define the spacing tokens the size styles use
+  const tokens =
+    '--pharos-spacing-one-eighth-x: 2px; --pharos-spacing-one-quarter-x: 4px; --pharos-spacing-one-half-x: 8px; --pharos-spacing-three-quarters-x: 12px; --pharos-spacing-1-x: 16px; --pharos-button-padding-base: 4px;';
 
   beforeEach(async () => {
     component = await fixture(html`
@@ -21,64 +26,100 @@ describe('pharos-input-group', () => {
     await expect(component).toBeAccessible();
   });
 
-  it('passes its size to a slotted input group select', async () => {
-    component = await fixture(html`
-      <test-pharos-input-group size="medium">
-        <span slot="label">Search</span>
-        <test-pharos-input-group-select hide-label>
-          <span slot="label">Scope</span>
-          <option value="">Search all content</option>
-        </test-pharos-input-group-select>
-      </test-pharos-input-group>
-    `);
-    const select = component.querySelector(
-      'test-pharos-input-group-select'
-    ) as PharosInputGroupSelect;
+  const selectGroup = (attributes: string) => `
+    <test-pharos-input-group ${attributes} style="${tokens}">
+      <span slot="label">Search</span>
+      <test-pharos-input-group-select hide-label>
+        <span slot="label">Scope</span>
+        <option value="">Search all content</option>
+      </test-pharos-input-group-select>
+    </test-pharos-input-group>
+  `;
 
-    await vi.waitFor(() => {
-      expect(select.size).toBe('medium');
-    });
+  const selectPadding = (group: PharosInputGroup): string => {
+    const select = group.querySelector('test-pharos-input-group-select') as PharosInputGroupSelect;
+    const selectElement = select.renderRoot.querySelector('#select-element') as HTMLSelectElement;
+    return window.getComputedStyle(selectElement).paddingTop;
+  };
+
+  const buttonPadding = (group: PharosInputGroup): string => {
+    const button = group.querySelector('test-pharos-button') as PharosButton;
+    const buttonElement = button.renderRoot.querySelector('#button-element') as HTMLElement;
+    return window.getComputedStyle(buttonElement).paddingTop;
+  };
+
+  it('fits a slotted input group select to its height at the medium size', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('size="medium"'))}`);
+
+    expect(selectPadding(component)).toBe('4px');
   });
 
-  it('updates the size of a slotted input group select when its size changes', async () => {
-    component = await fixture(html`
-      <test-pharos-input-group size="medium">
-        <span slot="label">Search</span>
-        <test-pharos-input-group-select hide-label>
-          <span slot="label">Scope</span>
-          <option value="">Search all content</option>
-        </test-pharos-input-group-select>
-      </test-pharos-input-group>
-    `);
+  it('fits a slotted input group select to its height at the large size', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup(''))}`);
+
+    expect(selectPadding(component)).toBe('8px');
+  });
+
+  it('fits a slotted input group select to its height regardless of the select size', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('size="medium"'))}`);
     const select = component.querySelector(
       'test-pharos-input-group-select'
     ) as PharosInputGroupSelect;
-    await vi.waitFor(() => {
-      expect(select.size).toBe('medium');
-    });
+    select.size = 'large';
+    await select.updateComplete;
 
-    component.size = 'large';
-    await component.updateComplete;
-
-    expect(select.size).toBe('large');
+    expect(selectPadding(component)).toBe('4px');
   });
 
   it('keeps a slotted input group select large when the group is prominent', async () => {
+    component = await fixture(
+      html`${unsafeStatic(selectGroup('size="medium" variant="prominent"'))}`
+    );
+
+    expect(selectPadding(component)).toBe('8px');
+  });
+
+  it('shrinks slotted icon buttons to fit inside the field at the medium size', async () => {
     component = await fixture(html`
-      <test-pharos-input-group size="medium" variant="prominent">
+      <test-pharos-input-group size="medium" style=${tokens}>
         <span slot="label">Search</span>
-        <test-pharos-input-group-select size="medium" hide-label>
-          <span slot="label">Scope</span>
-          <option value="">Search all content</option>
-        </test-pharos-input-group-select>
+        <test-pharos-button icon="search" variant="subtle" a11y-label="search"></test-pharos-button>
       </test-pharos-input-group>
     `);
-    const select = component.querySelector(
-      'test-pharos-input-group-select'
-    ) as PharosInputGroupSelect;
+    await (component.querySelector('test-pharos-button') as PharosButton).updateComplete;
+
+    expect(buttonPadding(component)).toBe('2px');
+  });
+
+  it('keeps slotted icon buttons at the base padding at the large size', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group style=${tokens}>
+        <span slot="label">Search</span>
+        <test-pharos-button icon="search" variant="subtle" a11y-label="search"></test-pharos-button>
+      </test-pharos-input-group>
+    `);
+    await (component.querySelector('test-pharos-button') as PharosButton).updateComplete;
+
+    expect(buttonPadding(component)).toBe('4px');
+  });
+
+  it('measures appended elements again when its size changes', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group style=${tokens}>
+        <span slot="label">Search</span>
+        <test-pharos-button icon="search" variant="subtle" a11y-label="search"></test-pharos-button>
+      </test-pharos-input-group>
+    `);
+    await vi.waitFor(() => {
+      expect(component['_appendGroupWidth']).toBeGreaterThan(0);
+    });
+    const largeWidth = component['_appendGroupWidth'];
+
+    component.size = 'medium';
+    await component.updateComplete;
 
     await vi.waitFor(() => {
-      expect(select.size).toBe('large');
+      expect(component['_appendGroupWidth']).toBe(largeWidth - 4);
     });
   });
 
