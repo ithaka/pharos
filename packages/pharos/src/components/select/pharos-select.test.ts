@@ -13,6 +13,10 @@ describe('pharos-select', () => {
     document.body.replaceChildren();
   });
 
+  // The design tokens aren't loaded in tests, so define the spacing tokens the size styles use
+  const tokens =
+    '--pharos-spacing-one-eighth-x: 2px; --pharos-spacing-one-quarter-x: 4px; --pharos-spacing-one-half-x: 8px; --pharos-spacing-three-quarters-x: 12px; --pharos-spacing-1-x: 16px; --pharos-button-padding-base: 4px;';
+
   beforeEach(async () => {
     component = await fixture(
       html`<test-pharos-select>
@@ -73,6 +77,49 @@ describe('pharos-select', () => {
     await component.updateComplete;
 
     expect(component.size).toBe('large');
+  });
+
+  it('reflects its size to an attribute', async () => {
+    component.size = 'medium';
+    await component.updateComplete;
+
+    expect(component.getAttribute('size')).toBe('medium');
+  });
+
+  it('uses the quarter spacing for its vertical padding at the medium size', async () => {
+    component = await fixture(html`
+      <test-pharos-select size="medium" style=${tokens}>
+        <span slot="label">test</span>
+        <option value="1">Option 1</option>
+      </test-pharos-select>
+    `);
+    const select = component.renderRoot.querySelector('#select-element') as HTMLSelectElement;
+
+    expect(window.getComputedStyle(select).paddingTop).toBe('4px');
+  });
+
+  it('uses the half spacing for its vertical padding at the large size', async () => {
+    component = await fixture(html`
+      <test-pharos-select style=${tokens}>
+        <span slot="label">test</span>
+        <option value="1">Option 1</option>
+      </test-pharos-select>
+    `);
+    const select = component.renderRoot.querySelector('#select-element') as HTMLSelectElement;
+
+    expect(window.getComputedStyle(select).paddingTop).toBe('8px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when invalidated', async () => {
+    component = await fixture(html`
+      <test-pharos-select size="medium" invalidated style=${tokens}>
+        <span slot="label">test</span>
+        <option value="1">Option 1</option>
+      </test-pharos-select>
+    `);
+    const select = component.renderRoot.querySelector('#select-element') as HTMLSelectElement;
+
+    expect(window.getComputedStyle(select).paddingTop).toBe('3px');
   });
 
   it('throws an error for an invalid size value', async () => {
