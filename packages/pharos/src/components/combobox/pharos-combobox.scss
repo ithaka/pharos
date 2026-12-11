@@ -222,3 +222,44 @@
   border-left: 0;
   padding: var(--pharos-spacing-one-eighth-x);
 }
+
+:host([size='medium']) .input-element {
+  @include mixins.input-padding-medium;
+
+  &:focus {
+    @include mixins.input-padding-thick-border-medium;
+  }
+}
+
+:host([size='medium'][invalidated]) .input-element {
+  @include mixins.input-padding-thick-border-medium;
+}
+
+:host([size='medium']) .combobox__button {
+  padding: var(--pharos-spacing-one-quarter-x);
+
+  &:focus,
+  &:hover {
+    padding: calc(var(--pharos-spacing-one-quarter-x) - 1px);
+  }
+}
+
+:host([size='medium'][invalidated]) .combobox__button {
+  &:focus,
+  &:hover {
+    padding: calc(var(--pharos-spacing-one-quarter-x) - 1px);
+    padding-left: var(--pharos-spacing-one-quarter-x);
+  }
+}
+
+:host([size='medium']) .search__button {
+  --pharos-button-padding-base: calc(var(--pharos-spacing-one-quarter-x) - 1px);
+
+  padding: 0;
+}
+
+:host([size='medium'][invalidated]) .search__button {
+  --pharos-button-padding-base: calc(var(--pharos-spacing-one-quarter-x) - 2px);
+
+  padding: 0;
+}

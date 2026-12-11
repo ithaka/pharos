@@ -80,6 +80,25 @@ export const States: Story = {
   `,
 };
 
+export const Sizes: Story = {
+  render: () => html`
+    <div style="display: grid; grid-gap: 1rem;">
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end; width: 400px;">
+        <storybook-pharos-text-input name="large" placeholder="Large (default)">
+          <span slot="label">Large input</span>
+        </storybook-pharos-text-input>
+        <storybook-pharos-button large>Search</storybook-pharos-button>
+      </div>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end; width: 400px;">
+        <storybook-pharos-text-input name="medium" size="medium" placeholder="Medium">
+          <span slot="label">Medium input</span>
+        </storybook-pharos-text-input>
+        <storybook-pharos-button>Search</storybook-pharos-button>
+      </div>
+    </div>
+  `,
+};
+
 export const Events: Story = {
   render: () => html`
     <div style="display: grid; grid-gap: 1rem; grid-template-columns: 300px;">

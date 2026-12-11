@@ -7,6 +7,7 @@ import type {
   TextInputType,
   TextInputAutocomplete,
   TextInputVariant,
+  TextInputSize,
 } from '../text-input/pharos-text-input';
 import {
   PharosSpacingOneAndAHalfX,
@@ -14,7 +15,7 @@ import {
   PharosSpacing1X,
 } from '../../styles/variables';
 
-export type { TextInputType, TextInputAutocomplete, TextInputVariant };
+export type { TextInputType, TextInputAutocomplete, TextInputVariant, TextInputSize };
 
 /**
  * Pharos input group component.

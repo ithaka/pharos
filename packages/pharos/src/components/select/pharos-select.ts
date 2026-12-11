@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import { property, query } from 'lit/decorators.js';
-import type { TemplateResult, CSSResultArray } from 'lit';
+import type { PropertyValues, TemplateResult, CSSResultArray } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { selectStyles } from './pharos-select.css';
@@ -10,6 +10,10 @@ import FormMixin from '../../utils/mixins/form';
 import ObserveChildrenMixin from '../../utils/mixins/observe-children';
 import ScopedRegistryMixin from '../../utils/mixins/scoped-registry';
 import { PharosIcon } from '../icon/pharos-icon';
+
+export type SelectSize = 'large' | 'medium';
+
+export const allSizes = ['large', 'medium'] as SelectSize[];
 
 /**
  * Pharos select component.
@@ -36,6 +40,13 @@ export class PharosSelect extends ScopedRegistryMixin(
   @property({ type: String, reflect: true })
   public value = '';
 
+  /**
+   * Indicates the size of the select. Use `medium` to align with a default (non-large) button.
+   * @attr size
+   */
+  @property({ type: String, reflect: true })
+  public size: SelectSize = 'large';
+
   @query('#select-element')
   private _select!: HTMLSelectElement;
 
@@ -47,6 +58,14 @@ export class PharosSelect extends ScopedRegistryMixin(
 
   public static override get styles(): CSSResultArray {
     return [super.styles, selectStyles];
+  }
+
+  protected override update(changedProperties: PropertyValues): void {
+    super.update && super.update(changedProperties);
+
+    if (changedProperties.has('size') && !allSizes.includes(this.size)) {
+      throw new Error(`${this.size} is not a valid size. Valid sizes are: ${allSizes.join(', ')}`);
+    }
   }
 
   protected override firstUpdated(): void {

@@ -76,3 +76,16 @@ optgroup,
 option {
   color: var(--pharos-form-element-color-text-base);
 }
+
+:host([size='medium']) #select-element {
+  @include mixins.input-padding-medium;
+
+  &:focus {
+    @include mixins.input-padding-thick-border-medium;
+  }
+}
+
+:host([size='medium'][invalidated]) #select-element,
+:host([size='medium']:not([disabled], [invalidated])) .select-wrapper:hover #select-element {
+  @include mixins.input-padding-thick-border-medium;
+}

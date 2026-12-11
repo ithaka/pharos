@@ -10,16 +10,11 @@ import ScopedRegistryMixin from '../../utils/mixins/scoped-registry';
 import { PharosIcon } from '../icon/pharos-icon';
 
 export type TextInputType =
-  | 'email'
-  | 'hidden'
-  | 'number'
-  | 'password'
-  | 'search'
-  | 'tel'
-  | 'text'
-  | 'url';
+  'email' | 'hidden' | 'number' | 'password' | 'search' | 'tel' | 'text' | 'url';
 
 export type TextInputVariant = 'primary' | 'prominent';
+
+export type TextInputSize = 'large' | 'medium';
 
 export type TextInputAutocomplete = 'on' | 'off';
 
@@ -35,6 +30,8 @@ export const allTypes = [
 ] as TextInputType[];
 
 const VARIANTS = ['primary', 'prominent'] as TextInputVariant[];
+
+export const allSizes = ['large', 'medium'] as TextInputSize[];
 
 const SUBMITTABLE = [
   'input[type="submit"]:not([disabled])',
@@ -99,6 +96,14 @@ export class PharosTextInput extends ScopedRegistryMixin(FormMixin(FormElement))
    */
   @property({ type: String, reflect: true })
   public variant: TextInputVariant = 'primary';
+
+  /**
+   * Indicates the size of the text input. Use `medium` to align with a default (non-large) button.
+   * Has no effect on the `prominent` variant.
+   * @attr size
+   */
+  @property({ type: String, reflect: true })
+  public size: TextInputSize = 'large';
 
   /**
    * Indicates if input is readonly.
@@ -177,6 +182,10 @@ export class PharosTextInput extends ScopedRegistryMixin(FormMixin(FormElement))
       throw new Error(
         `${this.variant} is not a valid variant. Valid variants are: ${VARIANTS.join(', ')}`
       );
+    }
+
+    if (changedProperties.has('size') && !allSizes.includes(this.size)) {
+      throw new Error(`${this.size} is not a valid size. Valid sizes are: ${allSizes.join(', ')}`);
     }
   }
 
