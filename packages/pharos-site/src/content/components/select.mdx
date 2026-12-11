@@ -60,6 +60,22 @@ one option from a list.
 - Write in sentence case
 - Avoid punctuation and articles ("the," "a," "an")
 
+## Sizes
+
+Selects come in two sizes. The default `large` size lines up with a large button. Use the
+`medium` size to line up with a default button.
+
+<Canvas>
+  <div style="display: flex; gap: var(--pharos-spacing-one-half-x); align-items: flex-end; max-width: 25rem;">
+    <site-pharos-select size="medium">
+      <span slot="label">Medium select</span>
+      <option value="1">Option 1</option>
+      <option value="2">Option 2</option>
+    </site-pharos-select>
+    <site-pharos-button>Apply</site-pharos-button>
+  </div>
+</Canvas>
+
 ## States
 
 ### Default
