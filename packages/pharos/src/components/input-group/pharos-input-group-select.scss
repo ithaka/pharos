@@ -9,7 +9,8 @@
 }
 
 // The input group sets the select's vertical padding, so the select always fills the group's
-// height. The data attribute raises these rules above the select's own size rules.
+// height. The data attribute gives these rules the same specificity as the select's own size
+// rules, and these rules win because the input group select styles come after the select styles.
 :host([data-pharos-component]) #select-element {
   padding-block: var(--pharos-input-group-select-padding-block, var(--pharos-spacing-one-half-x));
 

@@ -26,10 +26,10 @@ describe('pharos-input-group', () => {
     await expect(component).toBeAccessible();
   });
 
-  const selectGroup = (attributes: string) => `
+  const selectGroup = (attributes: string, selectAttributes = '') => `
     <test-pharos-input-group ${attributes} style="${tokens}">
       <span slot="label">Search</span>
-      <test-pharos-input-group-select hide-label>
+      <test-pharos-input-group-select ${selectAttributes} hide-label>
         <span slot="label">Scope</span>
         <option value="">Search all content</option>
       </test-pharos-input-group-select>
@@ -60,15 +60,22 @@ describe('pharos-input-group', () => {
     expect(selectPadding(component)).toBe('8px');
   });
 
-  it('fits a slotted input group select to its height regardless of the select size', async () => {
-    component = await fixture(html`${unsafeStatic(selectGroup('size="medium"'))}`);
-    const select = component.querySelector(
-      'test-pharos-input-group-select'
-    ) as PharosInputGroupSelect;
-    select.size = 'large';
-    await select.updateComplete;
+  it('fits a slotted input group select to its height when the select size is larger', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('size="medium"', 'size="large"'))}`);
 
     expect(selectPadding(component)).toBe('4px');
+  });
+
+  it('fits a slotted input group select to its height when the select size is smaller', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('', 'size="medium"'))}`);
+
+    expect(selectPadding(component)).toBe('8px');
+  });
+
+  it('fits an invalidated slotted input group select to its height when the select size is smaller', async () => {
+    component = await fixture(html`${unsafeStatic(selectGroup('', 'size="medium" invalidated'))}`);
+
+    expect(selectPadding(component)).toBe('7px');
   });
 
   it('keeps a slotted input group select large when the group is prominent', async () => {

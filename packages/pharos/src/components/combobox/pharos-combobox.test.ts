@@ -153,6 +153,68 @@ describe('pharos-combobox', () => {
     expect(window.getComputedStyle(buttonElement).paddingTop).toBe('4px');
   });
 
+  it('shrinks its search button to the medium height in search mode', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" search-mode style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const searchButton = component.renderRoot.querySelector('.search__button') as PharosButton;
+    await searchButton.updateComplete;
+    const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(searchButton).paddingTop).toBe('0px');
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('3px');
+  });
+
+  it('shrinks its search button further for the thicker border when invalidated', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" search-mode invalidated style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const searchButton = component.renderRoot.querySelector('.search__button') as PharosButton;
+    await searchButton.updateComplete;
+    const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
+  });
+
+  it('positions its clear button next to the medium dropdown button', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" value="1" style="${tokens} --pharos-spacing-2-x: 32px;">
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+
+    expect(window.getComputedStyle(clearButton).right).toBe('42px');
+  });
+
+  it('positions its clear button next to the medium search button in search mode', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox
+        size="medium"
+        search-mode
+        value="1"
+        style="${tokens} --pharos-spacing-2-x: 32px;"
+      >
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+
+    expect(window.getComputedStyle(clearButton).right).toBe('38px');
+  });
+
   it('throws an error for an invalid size value', async () => {
     const error = await errorFixture(html`
       <test-pharos-combobox size="fake"
