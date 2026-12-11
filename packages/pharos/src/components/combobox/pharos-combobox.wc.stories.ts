@@ -181,6 +181,35 @@ export const Sizes: Story = {
         </storybook-pharos-combobox>
         <storybook-pharos-button>Go</storybook-pharos-button>
       </div>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end; width: 400px;">
+        <storybook-pharos-combobox name="medium-selected" size="medium" value="1">
+          <span slot="label">Medium combobox with a selection</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </storybook-pharos-combobox>
+        <storybook-pharos-button>Apply</storybook-pharos-button>
+      </div>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end; width: 400px;">
+        <storybook-pharos-combobox name="medium-invalid" size="medium" value="1" invalidated>
+          <span slot="label">Invalid medium combobox with a selection</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </storybook-pharos-combobox>
+        <storybook-pharos-button>Apply</storybook-pharos-button>
+      </div>
+      <div style="display: flex; gap: 0.5rem; align-items: flex-end; width: 400px;">
+        <storybook-pharos-combobox
+          name="medium-search-selected"
+          size="medium"
+          search-mode
+          value="1"
+        >
+          <span slot="label">Medium combobox in search mode with a selection</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </storybook-pharos-combobox>
+        <storybook-pharos-button>Go</storybook-pharos-button>
+      </div>
     </div>
   `,
 };

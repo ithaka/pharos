@@ -263,3 +263,21 @@
 
   padding: 0;
 }
+
+// Keep the clear button inside the field's border, and the same distance from the smaller
+// dropdown and search buttons
+:host([size='medium']) .combobox__clear-button {
+  --pharos-button-padding-base: var(--pharos-spacing-one-eighth-x);
+
+  right: calc(
+    var(--pharos-spacing-2-x) + var(--pharos-spacing-one-half-x) +
+      var(--pharos-spacing-one-eighth-x)
+  );
+}
+
+:host([size='medium']) .combobox__clear-button--search {
+  right: calc(
+    var(--pharos-spacing-2-x) + var(--pharos-spacing-one-quarter-x) +
+      var(--pharos-spacing-one-eighth-x)
+  );
+}
