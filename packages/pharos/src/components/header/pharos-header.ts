@@ -11,7 +11,8 @@ import { headerStyles } from './pharos-header.css';
  * @slot top - Content to be shown at the top of the nav.
  * @slot start - Content to be shown at the start of the nav.
  * @slot center - Content to be shown at the center of the nav.
- * @slot end - Content to be shown at the end of the nav.
+ * @slot end-top - Content to be shown at the top of the end of the nav.
+ * @slot end-bottom - Content to be shown at the bottom of the end of the nav.
  *
  */
 export class PharosHeader extends PharosElement {
