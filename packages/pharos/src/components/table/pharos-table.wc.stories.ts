@@ -4,6 +4,7 @@ import { defaultArgs, type ComponentArgs, type StoryArgs } from './storyArgs';
 import { configureDocsPage } from '../../utils/_storybook/docsPageConfig';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import registerStorybookComponents from '../../utils/_storybook/registerStorybookComponents';
+import logo from '../../utils/_storybook/assets/images/jstor-logo.svg';
 import { PharosCheckbox } from '../checkbox/pharos-checkbox';
 import { PharosLink } from '../link/pharos-link';
 import { PharosTable } from './pharos-table';
@@ -52,10 +53,7 @@ const getSampleTextRow = (rowId: number) =>
 const sampleNonTextRow = html` <storybook-pharos-table-row>
   <storybook-pharos-table-cell> JSTOR </storybook-pharos-table-cell>
   <storybook-pharos-table-cell>
-    <img
-      src="https://pharos.jstor.org/static/home-get-started-d81656133e781b09087ec08d63f0fe18.svg"
-      alt="JSTOR LOGO"
-    />
+    <img src="${logo}" alt="JSTOR LOGO" />
   </storybook-pharos-table-cell>
   <storybook-pharos-table-cell style="max-width:20rem;">
     <div
