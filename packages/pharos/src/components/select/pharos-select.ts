@@ -61,11 +61,13 @@ export class PharosSelect extends ScopedRegistryMixin(
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    super.update && super.update(changedProperties);
-
+    // Check before updating: the children observer also watches this element's attributes, so
+    // attributes reflected by a failed update would queue another update that reports the error again
     if (changedProperties.has('size') && !allSizes.includes(this.size)) {
       throw new Error(`${this.size} is not a valid size. Valid sizes are: ${allSizes.join(', ')}`);
     }
+
+    super.update && super.update(changedProperties);
   }
 
   protected override firstUpdated(): void {

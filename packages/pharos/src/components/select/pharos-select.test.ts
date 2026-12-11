@@ -123,25 +123,11 @@ describe('pharos-select', () => {
   });
 
   it('throws an error for an invalid size value', async () => {
-    // The children observer queues another update after the failed first one, and Lit re-reports
-    // the first update's error from it as an unhandled rejection.
-    // Consume those repeated rejections so they don't fail this test.
-    const suppressRepeatedRejection = (e: PromiseRejectionEvent): void => {
-      if ((e.reason as Error)?.message?.includes('is not a valid size')) e.preventDefault();
-    };
-    window.addEventListener('unhandledrejection', suppressRepeatedRejection);
+    const error = await errorFixture(html`
+      <test-pharos-select size="fake"><span slot="label">I am a label</span></test-pharos-select>
+    `);
 
-    try {
-      const error = await errorFixture(html`
-        <test-pharos-select size="fake"><span slot="label">I am a label</span></test-pharos-select>
-      `);
-
-      expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
-    } finally {
-      // Let any queued microtask rejections fire before detaching the handler.
-      await new Promise((resolve) => setTimeout(resolve));
-      window.removeEventListener('unhandledrejection', suppressRepeatedRejection);
-    }
+    expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
   });
 
   it('fires a change event', async () => {
