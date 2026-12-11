@@ -56,15 +56,13 @@ import jstorLogo from '@images/jstor-logo.svg';
         </site-pharos-dropdown-menu>
       </site-pharos-dropdown-menu-nav>
     </div>
-    <div slot="end" style="display: grid; grid-template-rows: 1fr 1fr; row-gap: 1.5rem;">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.5rem;">
-        <site-pharos-link href="#" target="_blank">Log In</site-pharos-link>
-        <site-pharos-link href="#" target="_blank">Register</site-pharos-link>
-      </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.5rem;">
-        <site-pharos-link href="//about.jstor.org" target="_blank" bold>About</site-pharos-link>
-        <site-pharos-link href="//support.jstor.org" target="_blank" bold>Support</site-pharos-link>
-      </div>
+    <div slot="end-top" style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.5rem;">
+      <site-pharos-link href="#" target="_blank">Log In</site-pharos-link>
+      <site-pharos-link href="#" target="_blank">Register</site-pharos-link>
+    </div>
+    <div slot="end-bottom" style="display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.5rem;">
+      <site-pharos-link href="//about.jstor.org" target="_blank" bold>About</site-pharos-link>
+      <site-pharos-link href="//support.jstor.org" target="_blank" bold>Support</site-pharos-link>
     </div>
   </site-pharos-header>
 </Example>
@@ -77,15 +75,17 @@ The header is placed at the top of the layout for site-wide content and contains
       address regions. If a header element is nested inside an article or section region, the header
       is considered a header for that region, not the whole page or site.
 
-The Pharos Header provides three slots that removes some of the intricacies of laying out links
-      and navigation elements: start, center and end. The three slots correspond to the first, second
-      and third column of the header, as shown below.
+The Pharos Header provides four slots that remove some of the intricacies of laying out links
+      and navigation elements: start, center, end-top and end-bottom. The start and center slots
+      correspond to the first and second columns of the header, and the end-top and end-bottom slots
+      stack in the third column, as shown below.
 
 <Canvas>
   <site-pharos-header>
     <div slot="start">start</div>
     <div slot="center">center</div>
-    <div slot="end-bottom">end</div>
+    <div slot="end-top">end-top</div>
+    <div slot="end-bottom">end-bottom</div>
   </site-pharos-header>
 </Canvas>
 
@@ -96,7 +96,7 @@ The Pharos Header provides three slots that removes some of the intricacies of l
 
     - Use Pharos dropdown menu nav and their related components for navigation portion of the header
     - Use Pharos links for static links
-    - Use the start, center and end props to place components in the correct spaces
+    - Use the start, center, end-top and end-bottom slots to place components in the correct spaces
 
   </Fragment>
   <Fragment slot="dont">
