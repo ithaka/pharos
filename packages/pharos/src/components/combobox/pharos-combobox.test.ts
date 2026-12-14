@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html } from 'lit/static-html.js';
 
-import { fixture } from '../../test/fixture';
+import { fixture, errorFixture } from '../../test/fixture';
 import type { PharosCombobox } from './pharos-combobox';
 import type { PharosTooltip } from '../tooltip/pharos-tooltip';
 import type { PharosButton } from '../button/pharos-button';
@@ -14,6 +14,10 @@ describe('pharos-combobox', () => {
   afterEach(() => {
     document.body.replaceChildren();
   });
+
+  // The design tokens aren't loaded in tests, so define the spacing tokens the size styles use
+  const tokens =
+    '--pharos-spacing-one-eighth-x: 2px; --pharos-spacing-one-quarter-x: 4px; --pharos-spacing-one-half-x: 8px; --pharos-spacing-three-quarters-x: 12px; --pharos-spacing-1-x: 16px; --pharos-button-padding-base: 4px;';
 
   beforeEach(async () => {
     component = await fixture(html`
@@ -55,6 +59,184 @@ describe('pharos-combobox', () => {
       </test-pharos-combobox>
     `);
     await expect(component).toBeAccessible();
+  });
+
+  it('defaults to the large size', async () => {
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
+  });
+
+  it('reflects its size to an attribute', async () => {
+    component.size = 'medium';
+    await component.updateComplete;
+
+    expect(component.getAttribute('size')).toBe('medium');
+  });
+
+  it('uses the quarter spacing for its vertical padding at the medium size', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    const button = component.renderRoot.querySelector('.combobox__button') as HTMLButtonElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('4px');
+    expect(window.getComputedStyle(button).paddingTop).toBe('4px');
+  });
+
+  it('uses the half spacing for its vertical padding at the large size', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    const button = component.renderRoot.querySelector('.combobox__button') as HTMLButtonElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('8px');
+    expect(window.getComputedStyle(button).paddingTop).toBe('8px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when invalidated', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" invalidated style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('3px');
+  });
+
+  it('shrinks its clear button to fit inside the field at the medium size', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" value="1" style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+    await clearButton.updateComplete;
+    const buttonElement = clearButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
+  });
+
+  it('keeps its clear button at the base padding at the large size', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox value="1" style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+    await clearButton.updateComplete;
+    const buttonElement = clearButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('4px');
+  });
+
+  it('shrinks its search button to the medium height in search mode', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" search-mode style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const searchButton = component.renderRoot.querySelector('.search__button') as PharosButton;
+    await searchButton.updateComplete;
+    const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(searchButton).paddingTop).toBe('1px');
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
+  });
+
+  it('removes the search button inset for the thicker border when invalidated', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" search-mode invalidated style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const searchButton = component.renderRoot.querySelector('.search__button') as PharosButton;
+    await searchButton.updateComplete;
+    const buttonElement = searchButton.renderRoot.querySelector('#button-element') as HTMLElement;
+
+    expect(window.getComputedStyle(searchButton).paddingTop).toBe('0px');
+    expect(window.getComputedStyle(buttonElement).paddingTop).toBe('2px');
+  });
+
+  it('positions its clear button next to the medium dropdown button', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" value="1" style="${tokens} --pharos-spacing-2-x: 32px;">
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+
+    expect(window.getComputedStyle(clearButton).right).toBe('42px');
+  });
+
+  it('positions its clear button next to the medium search button in search mode', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox
+        size="medium"
+        search-mode
+        value="1"
+        style="${tokens} --pharos-spacing-2-x: 32px;"
+      >
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const clearButton = component.renderRoot.querySelector(
+      '.combobox__clear-button'
+    ) as PharosButton;
+
+    expect(window.getComputedStyle(clearButton).right).toBe('38px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when focused', async () => {
+    component = await fixture(html`
+      <test-pharos-combobox size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+        <option value="1">Option 1</option>
+      </test-pharos-combobox>
+    `);
+    const element = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    element.focus();
+
+    expect(window.getComputedStyle(element).paddingTop).toBe('3px');
+  });
+
+  it('throws an error for an invalid size value', async () => {
+    const error = await errorFixture(html`
+      <test-pharos-combobox size="fake"
+        ><span slot="label">I am a label</span></test-pharos-combobox
+      >
+    `);
+
+    expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
   });
 
   it('fires a change event', async () => {

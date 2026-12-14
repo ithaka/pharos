@@ -22,6 +22,10 @@ describe('pharos-text-input', () => {
 
   afterEach(() => document.body.replaceChildren());
 
+  // The design tokens aren't loaded in tests, so define the spacing tokens the size styles use
+  const tokens =
+    '--pharos-spacing-one-eighth-x: 2px; --pharos-spacing-one-quarter-x: 4px; --pharos-spacing-one-half-x: 8px; --pharos-spacing-three-quarters-x: 12px; --pharos-spacing-1-x: 16px; --pharos-button-padding-base: 4px;';
+
   it('is accessible', async () => {
     await expect(component).toBeAccessible();
   });
@@ -174,6 +178,92 @@ describe('pharos-text-input', () => {
     expect(error.message).toContain(
       'fake is not a valid text input type. Valid types are: email, hidden, number, password, search, tel, text, url'
     );
+  });
+
+  it('defaults to the large size', async () => {
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
+  });
+
+  it('reflects its size to an attribute', async () => {
+    component.size = 'medium';
+    await component.updateComplete;
+
+    expect(component.getAttribute('size')).toBe('medium');
+  });
+
+  it('uses the quarter spacing for its vertical padding at the medium size', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('4px');
+  });
+
+  it('uses the half spacing for its vertical padding at the large size', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('8px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when invalidated', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input size="medium" invalidated style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('3px');
+  });
+
+  it('keeps the prominent vertical padding at the medium size', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input size="medium" variant="prominent" style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const input = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+
+    expect(window.getComputedStyle(input).paddingTop).toBe('16px');
+  });
+
+  it('reduces its medium vertical padding for the thicker border when focused', async () => {
+    component = await fixture(html`
+      <test-pharos-text-input size="medium" style=${tokens}>
+        <span slot="label">I am a label</span>
+      </test-pharos-text-input>
+    `);
+    const element = component.renderRoot.querySelector('#input-element') as HTMLInputElement;
+    element.focus();
+
+    expect(window.getComputedStyle(element).paddingTop).toBe('3px');
+  });
+
+  it('throws an error for an invalid size value', async () => {
+    const error = await errorFixture(html`
+      <test-pharos-text-input size="fake"
+        ><span slot="label">I am a label</span></test-pharos-text-input
+      >
+    `);
+
+    expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
   });
 
   it('renders an exclamation icon when the input is invalidated', async () => {

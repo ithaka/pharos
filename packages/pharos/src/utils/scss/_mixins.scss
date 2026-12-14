@@ -91,6 +91,20 @@
   padding: calc(var(--pharos-spacing-1-x) - 1px);
 }
 
+/// Vertical padding for medium inputs, which align with the height of a default button
+/// @access public
+/// @group form-elements
+@mixin input-padding-medium {
+  padding-block: var(--pharos-spacing-one-quarter-x);
+}
+
+/// Vertical padding for medium input states with thicker borders
+/// @access public
+/// @group form-elements
+@mixin input-padding-thick-border-medium {
+  padding-block: calc(var(--pharos-spacing-one-quarter-x) - 1px);
+}
+
 /// Styles for inputs on a background
 /// @access public
 /// @group form-elements

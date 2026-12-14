@@ -94,6 +94,25 @@ export const States: Story = {
   ),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridGap: '1rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosTextInput name="large" placeholder="Large (default)">
+          <span slot="label">Large input</span>
+        </PharosTextInput>
+        <PharosButton large>Search</PharosButton>
+      </div>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosTextInput name="medium" size="medium" placeholder="Medium">
+          <span slot="label">Medium input</span>
+        </PharosTextInput>
+        <PharosButton>Search</PharosButton>
+      </div>
+    </div>
+  ),
+};
+
 export const Events: Story = {
   render: () => (
     <div

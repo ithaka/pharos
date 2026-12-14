@@ -75,3 +75,15 @@
 :host([variant='prominent']) #input-element:focus {
   @include mixins.input-padding-thick-border-prominent;
 }
+
+:host([size='medium']:not([variant='prominent'])) #input-element {
+  @include mixins.input-padding-medium;
+
+  &:focus {
+    @include mixins.input-padding-thick-border-medium;
+  }
+}
+
+:host([size='medium'][invalidated]:not([variant='prominent'])) #input-element {
+  @include mixins.input-padding-thick-border-medium;
+}
