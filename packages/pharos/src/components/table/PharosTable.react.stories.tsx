@@ -11,6 +11,7 @@ import {
 } from '../../react-components';
 import { configureDocsPage } from '../../utils/_storybook/docsPageConfig';
 import { PharosContext } from '../../utils/PharosContext';
+import logo from '../../utils/_storybook/assets/images/jstor-logo.svg';
 import { defaultArgs, type ComponentArgs, type StoryArgs } from './storyArgs';
 
 const meta = {
@@ -46,10 +47,7 @@ const sampleNonTextRow = (
   <PharosTableRow>
     <PharosTableCell>JSTOR</PharosTableCell>
     <PharosTableCell>
-      <img
-        src="https://pharos.jstor.org/static/home-get-started-d81656133e781b09087ec08d63f0fe18.svg"
-        alt="JSTOR LOGO"
-      />
+      <img src={logo} alt="JSTOR LOGO" />
     </PharosTableCell>
     <PharosTableCell style={{ maxWidth: '20rem' }}>
       <span>
