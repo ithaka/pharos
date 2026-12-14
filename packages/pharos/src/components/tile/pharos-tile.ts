@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 import checkmarkSmall from '../../styles/icons/checkmark-small';
 import type { TemplateResult, CSSResultArray, PropertyValues } from 'lit';
@@ -117,6 +118,17 @@ export class PharosTile extends ScopedRegistryMixin(ObserveChildrenMixin(FormMix
     }
   }
 
+  protected override update(changedProperties: PropertyValues): void {
+    super.update && super.update(changedProperties);
+
+    // The header is the accessible name of the selection input
+    if (this._isSelectable && !this._hasSlot('header')) {
+      throw new Error(
+        'pharos-tile requires content in the header slot when used for selection, as it is the accessible name of the tile.'
+      );
+    }
+  }
+
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
@@ -151,7 +163,8 @@ export class PharosTile extends ScopedRegistryMixin(ObserveChildrenMixin(FormMix
   }
 
   private get _isLink(): boolean {
-    return !this._isSelectable && (!!this.href || (this.disabled && this.hasAttribute('href')));
+    // An empty href is still a valid link URL
+    return !this._isSelectable && this.href != null;
   }
 
   private _handleChange(): void {
@@ -296,7 +309,7 @@ export class PharosTile extends ScopedRegistryMixin(ObserveChildrenMixin(FormMix
           type=${this._selection === 'multiple' ? 'checkbox' : 'radio'}
           name=${this.name}
           .value=${this.value}
-          .checked=${this.selected}
+          .checked=${live(this.selected)}
           ?disabled=${this.disabled}
           tabindex=${this._focusable ? '0' : '-1'}
           aria-labelledby="header"

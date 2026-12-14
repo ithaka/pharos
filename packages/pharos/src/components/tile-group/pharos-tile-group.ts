@@ -119,6 +119,12 @@ export class PharosTileGroup extends FormElement {
     const target = event.target as PharosTile;
     if (!target.matches?.(_allTilesSelector)) return;
 
+    // A tile cannot re-enable itself while the group is disabled
+    if (this.disabled && !target.disabled) {
+      this._disabledByGroup.add(target);
+      target.disabled = true;
+    }
+
     this._applySelectionRules(target);
   }
 

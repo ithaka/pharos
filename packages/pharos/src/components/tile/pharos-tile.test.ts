@@ -224,6 +224,15 @@ describe('pharos-tile', () => {
     });
   });
 
+  describe('empty href', () => {
+    it('renders a link', async () => {
+      component = await fixture(
+        html`<test-pharos-tile href=""><span slot="header">Reload</span></test-pharos-tile>`
+      );
+      expect(component.renderRoot.querySelector('a')).not.toBeNull();
+    });
+  });
+
   describe('without href or group', () => {
     it('is inert', async () => {
       component = await fixture(
@@ -256,6 +265,39 @@ describe('pharos-tile', () => {
       expect(input.getAttribute('aria-labelledby')).toBe('header');
       expect(input.getAttribute('aria-describedby')).toBe('description');
       expect(component.renderRoot.querySelector('a')).toBeNull();
+    });
+
+    it('throws an error when a selection tile has no header', async () => {
+      // Lit also reports the failed update as an unhandled rejection; consume it here
+      const suppress = (e: PromiseRejectionEvent): void => {
+        if ((e.reason as Error)?.message?.includes('requires content in the header slot')) {
+          e.preventDefault();
+        }
+      };
+      window.addEventListener('unhandledrejection', suppress);
+
+      try {
+        component = await fixture(
+          html`<test-pharos-tile value="x" name="choice">No header</test-pharos-tile>`
+        );
+        await expect(setSelection(component, 'single')).rejects.toThrow(
+          'pharos-tile requires content in the header slot'
+        );
+      } finally {
+        await new Promise((resolve) => setTimeout(resolve));
+        window.removeEventListener('unhandledrejection', suppress);
+      }
+    });
+
+    it('keeps the input in step with selected when a change is reverted', async () => {
+      const input = component.renderRoot.querySelector('input') as HTMLInputElement;
+      component.addEventListener('change', () => {
+        component.selected = false;
+      });
+      input.click();
+      await component.updateComplete;
+      expect(component.selected).toBe(false);
+      expect(input.checked).toBe(false);
     });
 
     it('renders a checkbox input for multiple selection', async () => {

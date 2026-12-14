@@ -66,6 +66,7 @@ describe('pharos-tile-group', () => {
   it('applies tiles added after first render', async () => {
     const tile = document.createElement('test-pharos-tile') as PharosTile;
     tile.value = '4';
+    tile.innerHTML = '<span slot="header">Four</span>';
     component.appendChild(tile);
     await new Promise((resolve) => setTimeout(resolve));
     expect(tile['_selection']).toBe('single');
@@ -238,6 +239,19 @@ describe('pharos-tile-group', () => {
     await component.updateComplete;
     expect(tileOf(component, '1').disabled).toBe(false);
     expect(tileOf(component, '2').disabled).toBe(true);
+  });
+
+  it('keeps tiles disabled when they are re-enabled while the group is disabled', async () => {
+    component.disabled = true;
+    await component.updateComplete;
+    const tile = tileOf(component, '1');
+    tile.disabled = false;
+    await tile.updateComplete;
+    expect(tile.disabled).toBe(true);
+
+    component.disabled = false;
+    await component.updateComplete;
+    expect(tile.disabled).toBe(false);
   });
 
   it('moves the tab stop when a tile is selected or disabled directly', async () => {

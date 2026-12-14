@@ -149,7 +149,7 @@ export const Indicators: Story = {
       </storybook-pharos-tile>
 
       <storybook-pharos-tile
-        href="https://example.com"
+        href="#"
         target="_blank"
         indicator-icon="link-external"
       >

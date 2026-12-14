@@ -156,7 +156,7 @@ export const Indicators: Story = {
         The icon shows that the tile is a link
       </PharosTile>
 
-      <PharosTile href="https://example.com" target="_blank" indicatorIcon="link-external">
+      <PharosTile href="#" target="_blank" indicatorIcon="link-external">
         <PharosHeading slot="header" level={3} preset="2" noMargin>
           Custom indicator icon
         </PharosHeading>
