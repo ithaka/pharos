@@ -52,11 +52,32 @@ describe('pharos-card', () => {
       expect(a?.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('renders the title link without an href, and no media anchor, when there is no link', async () => {
+    it('renders a plain heading, with no control and no media anchor, when there is no link', async () => {
       component.link = null;
       await component.updateComplete;
-      expect(q(component, 'pharos-link')?.hasAttribute('href')).toBe(false);
+      expect(q(component, 'pharos-link')).toBeNull();
+      expect(q(component, '.card__title pharos-heading')).not.toBeNull();
       expect(q(component, 'a.card__media-link')).toBeNull();
+    });
+
+    it('shows regions whose content is added after the first render', async () => {
+      const card: PharosCard = await fixture(
+        html`<test-pharos-card title="Late"></test-pharos-card>`
+      );
+      for (const slot of ['eyebrow', 'metadata', 'footer']) {
+        const el = document.createElement('div');
+        el.slot = slot;
+        el.textContent = slot;
+        card.appendChild(el);
+      }
+      const body = document.createElement('p');
+      body.textContent = 'Body';
+      card.appendChild(body);
+      await new Promise((r) => setTimeout(r));
+      await card.updateComplete;
+      for (const region of ['eyebrow', 'body', 'metadata', 'footer']) {
+        expect(q(card, `.card__${region}`)?.classList.contains('card__region--empty')).toBe(false);
+      }
     });
 
     it('renders no heading when there is no title or title slot', async () => {
@@ -161,6 +182,23 @@ describe('pharos-card', () => {
       expect(q(card, '.card__media-container')).not.toBeNull();
     });
 
+    it('exposes the error state to assistive technology, even for a linked card', async () => {
+      const card: PharosCard = await fixture(
+        html`<test-pharos-card title="Err" link="/item" error></test-pharos-card>`
+      );
+      expect(q(card, 'a.card__media-link')?.getAttribute('aria-hidden')).toBe('true');
+      expect(q(card, '.card__status')?.textContent).toBe('Image preview not available');
+    });
+
+    it('leaves the error status to a custom fallback slot', async () => {
+      const card: PharosCard = await fixture(
+        html`<test-pharos-card title="Err" error
+          ><span slot="media-fallback">Gone</span></test-pharos-card
+        >`
+      );
+      expect(q(card, '.card__status')).toBeNull();
+    });
+
     it('still renders the placeholder in the error state without media', async () => {
       const card: PharosCard = await fixture(
         html`<test-pharos-card title="Err" error></test-pharos-card>`
@@ -190,10 +228,11 @@ describe('pharos-card', () => {
   });
 
   describe('disabled', () => {
-    it('drops the link destinations', async () => {
+    it('drops the link destinations and leaves no focusable title control', async () => {
       component.disabled = true;
       await component.updateComplete;
-      expect(q(component, 'pharos-link')?.hasAttribute('href')).toBe(false);
+      expect(q(component, 'pharos-link')).toBeNull();
+      expect(q(component, '.card__title pharos-heading')).not.toBeNull();
       expect(q(component, 'a.card__media-link')).toBeNull();
     });
   });
@@ -218,6 +257,22 @@ describe('pharos-card', () => {
     it('does not render a checkbox unless selectable', () => {
       expect(q(component, 'pharos-checkbox')).toBeNull();
       expect(q(card, 'pharos-checkbox')).not.toBeNull();
+    });
+
+    it('throws when selectable is removed from a selected card', async () => {
+      const ok: PharosCard = await fixture(
+        html`<test-pharos-card title="Ok" selectable selected></test-pharos-card>`
+      );
+      ok.selectable = false;
+      await expect(ok.updateComplete).rejects.toThrow(/selectable/);
+    });
+
+    it('collapses the media region of a selectable card without media', async () => {
+      const bare: PharosCard = await fixture(
+        html`<test-pharos-card title="Bare" selectable></test-pharos-card>`
+      );
+      expect(q(bare, '.card__media-container')).toBeNull();
+      expect(q(bare, '.card__header pharos-checkbox.card__checkbox--inline')).not.toBeNull();
     });
 
     it('throws when selected without selectable', async () => {
@@ -465,6 +520,17 @@ describe('pharos-card', () => {
 
     it('is accessible', async () => {
       await expect(card).toBeAccessible();
+    });
+
+    it('uses a slotted title in the hover overlay', async () => {
+      const slotted: PharosCard = await fixture(
+        html`<test-pharos-card link="/item" subtle
+          ><img slot="media" alt="" src=${IMG} /><span slot="title"
+            >Slotted title</span
+          ></test-pharos-card
+        >`
+      );
+      expect(q(slotted, '.card__title-hover')?.textContent?.trim()).toBe('Slotted title');
     });
 
     it('moves the title and metadata into the hover overlay', () => {

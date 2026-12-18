@@ -188,6 +188,12 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   private _hasMedia = false;
 
   @state()
+  private _hasFallbackSlot = false;
+
+  @state()
+  private _slottedTitle = '';
+
+  @state()
   private _selectableHovered = false;
 
   @state()
@@ -217,9 +223,10 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
     this._observer = new MutationObserver(() => this._syncSlots());
     this._observer.observe(this, {
       childList: true,
+      characterData: true,
       attributes: true,
       attributeFilter: ['slot'],
-      subtree: false,
+      subtree: true,
     });
   }
 
@@ -229,7 +236,11 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   }
 
   protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
-    if (changed.has('selected') && this.selected && !this.selectable) {
+    if (
+      (changed.has('selected') || changed.has('selectable')) &&
+      this.selected &&
+      !this.selectable
+    ) {
       throw new Error('A card must be `selectable` to be `selected`.');
     }
   }
@@ -255,10 +266,22 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   private _syncSlots(): void {
     this._hasTitleSlot = this._queryHasSlot('title');
     this._hasMedia = this._queryHasSlot('media') || this._queryHasSlot('image');
+    this._hasFallbackSlot = this._queryHasSlot('media-fallback');
+    this._slottedTitle = (this.querySelector(':scope > [slot="title"]')?.textContent ?? '').trim();
   }
 
   private _queryHasSlot(name: string): boolean {
     return Array.from(this.children).some((el) => el.getAttribute('slot') === name);
+  }
+
+  /** The title text, from the `title` property or else the `title` slot. */
+  private get _titleText(): string {
+    return this.title.trim() || this._slottedTitle;
+  }
+
+  /** Whether the media region renders. Without media or an error it collapses. */
+  private get _showMedia(): boolean {
+    return this._hasMedia || this.error;
   }
 
   private get _subtleSelect(): boolean {
@@ -404,7 +427,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
     return this._showSubtleOverlay
       ? html`<div class="card__overlay-hover">
           ${this._renderCheckbox()}
-          <strong class="card__title-hover">${this.title}</strong>
+          <strong class="card__title-hover">${this._titleText}</strong>
           <slot name="metadata"></slot>
           <slot name="overlay"></slot>
         </div>`
@@ -418,7 +441,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
     // Selection takes the click, so the anchor is only rendered when the media can navigate.
     const href = this._viaCard ? undefined : this._href;
     // With no media to show, the region collapses instead of leaving an empty box.
-    if (!this._hasMedia && !this.error && !this.selectable) {
+    if (!this._showMedia) {
       return html`${nothing}`;
     }
     const selectableBg =
@@ -449,26 +472,33 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
         }
         ${this._renderHoverOverlay()}
       </div>
+      ${
+        this.error && !this._hasFallbackSlot
+          ? html`<span class="card__status">Image preview not available</span>`
+          : nothing
+      }
       ${this._showSubtleOverlay ? nothing : this._renderCheckbox()}
       ${this._showSubtleOverlay ? nothing : html`<slot name="overlay"></slot>`}
     </div>`;
   }
 
-  private _renderCheckbox(): TemplateResult | typeof nothing {
+  private _renderCheckbox(inline = false): TemplateResult | typeof nothing {
     if (!this.selectable) {
       return nothing;
     }
     const visible =
+      inline ||
       this._subtleSelectHover ||
       this._viaCard ||
       this.selected ||
       this._disabledSelectable ||
       this._checkboxFocused;
-    const label = this.selectLabel ?? `Select ${this.title || 'item'}`;
+    const label = this.selectLabel ?? `Select ${this._titleText || 'item'}`;
 
     return html`<pharos-checkbox
       class=${classMap({
         [this._showSubtleOverlay ? 'card__checkbox--subtle' : 'card__checkbox']: true,
+        'card__checkbox--inline': inline,
         'card__checkbox--hidden': !visible,
       })}
       hide-label
@@ -483,7 +513,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
   }
 
   private _renderTitle(): TemplateResult | typeof nothing {
-    if (!this.title.trim() && !this._hasTitleSlot) {
+    if (!this._titleText && !this._hasTitleSlot) {
       return nothing;
     }
     const heading = html`<pharos-heading
@@ -493,6 +523,12 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
       no-margin
       >${this.title.trim() ? this.title : html`<slot name="title"></slot>`}</pharos-heading
     >`;
+
+    // Only render a control when the title does something. A plain heading otherwise, so cards
+    // without a link, and disabled cards, add no dead tab stop.
+    if (!this._href && !this._viaCard) {
+      return html`<div class="card__title">${heading}</div>`;
+    }
 
     return html`<pharos-link
       class="card__title-link"
@@ -529,6 +565,7 @@ export class PharosCard extends ScopedRegistryMixin(FocusMixin(PharosElement)) {
           @mouseenter=${() => (this._selectableHovered = true)}
           @mouseleave=${() => (this._selectableHovered = false)}
         >
+          ${this._showMedia ? nothing : this._renderCheckbox(true)}
           <div class="card__heading-group">
             <div
               class=${classMap({

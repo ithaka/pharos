@@ -158,6 +158,13 @@ technology, because the title link already names the destination. This gives the
 link behavior, including open in new tab, modified clicks and the context menu, with no script.
 
 Hovering the media puts the title link in its hover state, so the image and title read as one link.
+
+Without a `link`, and while the card is `disabled`, the title is a plain heading, not a control, so
+it adds no tab stop. In `select-on="card"` mode the title stays a control, since it toggles selection.
+The anchor around the media is hidden from assistive technology, so in the `error` state the card adds
+a visually hidden "Image preview not available" status unless you provide your own `media-fallback`.
+
+A selectable card with no media collapses the media region and shows its checkbox beside the title.
 Hovering the media also fires `pharos-card-media-mouseenter`, and leaving fires
 `pharos-card-media-mouseleave`. None of this happens while the card is disabled.
 
@@ -387,7 +394,7 @@ called, and what they can do with it, without hearing the same destination twice
 
 #### Keyboard
 
-- <kbd>Tab</kbd>: moves to the checkbox (when selectable), then the title link, then the actions
+- <kbd>Tab</kbd>: moves to the checkbox (when selectable), then the title link (when it is a link), then the actions
 - <kbd>Shift</kbd> + <kbd>Tab</kbd>: moves to the previous control
 - <kbd>Enter</kbd>: follows the title link, or activates the focused action
 - <kbd>Space</kbd>: toggles the checkbox

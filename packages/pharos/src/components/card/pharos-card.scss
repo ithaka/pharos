@@ -147,6 +147,12 @@ slot[name='image']::slotted(img) {
   margin-left: var(--pharos-spacing-one-quarter-x);
 }
 
+.card__checkbox--inline {
+  position: static;
+  flex: none;
+  margin: 0;
+}
+
 .card__checkbox--subtle {
   margin: -4px 0 0 -4px;
 }
@@ -255,6 +261,22 @@ slot[name='image']::slotted(img) {
   color: var(--pharos-color-text-40);
   text-transform: uppercase;
   margin-bottom: var(--pharos-spacing-one-quarter-x);
+}
+
+.card__title {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.card__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .card__title-link {
