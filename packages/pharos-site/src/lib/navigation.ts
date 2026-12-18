@@ -23,6 +23,7 @@ export const componentPages = [
   'Alert',
   'Button',
   'Breadcrumb',
+  'Card',
   'Checkbox',
   'Checkbox group',
   'Coach Mark',
