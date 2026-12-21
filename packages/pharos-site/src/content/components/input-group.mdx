@@ -5,6 +5,7 @@ description: 'Input groups allow users to provide information as part of a form 
 
 import Example from '@components/markdown/Example.astro';
 import BestPractices from '@components/BestPractices.astro';
+import Canvas from '@components/Canvas.astro';
 
 <Example storyBookType="forms" componentTitle="Input Group">
   <site-pharos-input-group name="my-input-group">
@@ -51,6 +52,20 @@ enter.
 
 - Field placeholder text is used for supplementary information
 - The text should be written as examples instead of instructions
+
+## Sizes
+
+Input groups come in the same two sizes as text inputs. Use the default `large` size in most
+forms; the `medium` size is recommended for inline forms. At the `medium` size, the group makes
+slotted icon buttons smaller so they fit inside the field, and an input group select follows the
+group's size. Use icon buttons, not text or large buttons, in a medium input group.
+
+<Canvas>
+  <site-pharos-input-group name="medium-input-group" size="medium">
+    <span slot="label">Search</span>
+    <site-pharos-button icon="search" variant="subtle" a11y-label="search"></site-pharos-button>
+  </site-pharos-input-group>
+</Canvas>
 
 ## Accessibility
 

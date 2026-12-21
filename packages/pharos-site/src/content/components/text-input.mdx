@@ -135,6 +135,22 @@ security token.
   <site-pharos-text-input type="hidden" value="HiddenValue"></site-pharos-text-input>
 </Canvas>
 
+## Sizes
+
+Text inputs come in two sizes. Use the default `large` size in most forms. The `medium` size is
+recommended for inline forms, where the text input sits on the same line as a default button and
+should match its height. The `medium` size has no effect on the
+`prominent` variant.
+
+<Canvas>
+  <div style="display: flex; gap: var(--pharos-spacing-one-half-x); align-items: flex-end; max-width: 25rem;">
+    <site-pharos-text-input size="medium">
+      <span slot="label">Medium text input</span>
+    </site-pharos-text-input>
+    <site-pharos-button>Submit</site-pharos-button>
+  </div>
+</Canvas>
+
 ## State
 
 ### Default

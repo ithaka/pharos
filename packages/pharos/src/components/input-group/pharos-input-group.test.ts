@@ -3,6 +3,7 @@ import { html } from 'lit/static-html.js';
 
 import { fixture } from '../../test/fixture';
 import type { PharosInputGroup } from './pharos-input-group';
+import type { PharosInputGroupSelect } from './pharos-input-group-select';
 
 describe('pharos-input-group', () => {
   let component: PharosInputGroup;
@@ -18,6 +19,39 @@ describe('pharos-input-group', () => {
 
   it('is accessible', async () => {
     await expect(component).toBeAccessible();
+  });
+
+  it('does not set the size of a slotted input group select', async () => {
+    component = await fixture(html`
+      <test-pharos-input-group size="medium">
+        <span slot="label">Search</span>
+        <test-pharos-input-group-select size="large" hide-label>
+          <span slot="label">Scope</span>
+          <option value="">Search all content</option>
+        </test-pharos-input-group-select>
+      </test-pharos-input-group>
+    `);
+    const select = component.querySelector(
+      'test-pharos-input-group-select'
+    ) as PharosInputGroupSelect;
+
+    expect(select.getAttribute('size')).toBe('large');
+  });
+
+  it('measures appended elements again when its size changes', async () => {
+    await vi.waitFor(() => {
+      expect(component['_appendGroupWidth']).toBeGreaterThan(0);
+    });
+    vi.spyOn(component['_appendGroup'], 'getBoundingClientRect').mockReturnValue({
+      width: 100,
+    } as DOMRect);
+
+    component.size = 'medium';
+    await component.updateComplete;
+
+    await vi.waitFor(() => {
+      expect(component['_appendGroupWidth']).toBe(100);
+    });
   });
 
   it('adjusts its padding when elements are appended to the group', async () => {

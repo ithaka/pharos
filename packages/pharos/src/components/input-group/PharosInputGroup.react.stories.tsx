@@ -72,6 +72,46 @@ export const Prominent: Story = {
   ),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridGap: '1rem', gridTemplateColumns: 'repeat(2, 400px)' }}>
+      {(['large', 'medium'] as const).map((size) => (
+        <PharosInputGroup key={`${size}-select`} name={`${size}-select`} size={size}>
+          <span slot="label">{size}: with select</span>
+          <PharosInputGroupSelect name={`${size}-group-select`} hideLabel>
+            <span slot="label">Search</span>
+            <option value="">Search all content</option>
+            <option value="book">Search within this book</option>
+          </PharosInputGroupSelect>
+          <PharosButton
+            name="search-with-select-button"
+            icon="search"
+            variant="subtle"
+            a11yLabel="search"
+          ></PharosButton>
+        </PharosInputGroup>
+      ))}
+      {(['large', 'medium'] as const).map((size) => (
+        <PharosInputGroup key={`${size}-buttons`} name={`${size}-buttons`} size={size}>
+          <span slot="label">{size}: multiple buttons</span>
+          <PharosButton
+            name="close-button"
+            icon="close"
+            variant="subtle"
+            a11yLabel="close"
+          ></PharosButton>
+          <PharosButton
+            name="search-button"
+            icon="search"
+            variant="subtle"
+            a11yLabel="search"
+          ></PharosButton>
+        </PharosInputGroup>
+      ))}
+    </div>
+  ),
+};
+
 export const Validity: Story = {
   render: () => (
     <div

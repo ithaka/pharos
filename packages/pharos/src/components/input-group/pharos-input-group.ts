@@ -7,6 +7,7 @@ import type {
   TextInputType,
   TextInputAutocomplete,
   TextInputVariant,
+  TextInputSize,
 } from '../text-input/pharos-text-input';
 import {
   PharosSpacingOneAndAHalfX,
@@ -14,10 +15,11 @@ import {
   PharosSpacing1X,
 } from '../../styles/variables';
 
-export type { TextInputType, TextInputAutocomplete, TextInputVariant };
+export type { TextInputType, TextInputAutocomplete, TextInputVariant, TextInputSize };
 
 /**
- * Pharos input group component.
+ * Pharos input group component. At the medium size, slotted icon buttons are made smaller to
+ * fit inside the field; use icon buttons (not text or large buttons) in a medium input group.
  *
  * @tag pharos-input-group
  *
@@ -48,6 +50,12 @@ export class PharosInputGroup extends PharosTextInput {
 
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
+
+    if (changedProperties.has('size') || changedProperties.has('variant')) {
+      // The size changes the width of slotted buttons, so measure them again
+      this._updateAppendPadding();
+      this._updatePrependPadding();
+    }
 
     if (changedProperties.has('_prependGroupWidth')) {
       const updatedPaddingLeft =

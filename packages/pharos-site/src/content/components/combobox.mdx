@@ -56,6 +56,23 @@ Placeholder text is shown inside the text input to help users know what informat
 - Field placeholder text is used for supplementary information
 - The text should be written as examples instead of instructions
 
+## Sizes
+
+Comboboxes come in two sizes. Use the default `large` size in most forms. The `medium` size is
+recommended for inline forms, where the combobox sits on the same line as a default button and
+should match its height.
+
+<Canvas>
+  <div style="display: flex; gap: var(--pharos-spacing-one-half-x); align-items: flex-end; max-width: 25rem;">
+    <site-pharos-combobox size="medium">
+      <span slot="label">Medium combobox</span>
+      <option value="1">Option 1</option>
+      <option value="2">Option 2</option>
+    </site-pharos-combobox>
+    <site-pharos-button>Apply</site-pharos-button>
+  </div>
+</Canvas>
+
 ## States
 
 ### Default

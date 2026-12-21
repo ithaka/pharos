@@ -176,6 +176,36 @@ describe('pharos-text-input', () => {
     );
   });
 
+  it('defaults to the large size', async () => {
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
+  });
+
+  it('reflects its size to an attribute', async () => {
+    component.size = 'medium';
+    await component.updateComplete;
+
+    expect(component.getAttribute('size')).toBe('medium');
+  });
+
+  it('throws an error for an invalid size value', async () => {
+    const error = await errorFixture(html`
+      <test-pharos-text-input size="fake"
+        ><span slot="label">I am a label</span></test-pharos-text-input
+      >
+    `);
+
+    expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
+  });
+
   it('renders an exclamation icon when the input is invalidated', async () => {
     component = await fixture(html`
       <test-pharos-text-input invalidated

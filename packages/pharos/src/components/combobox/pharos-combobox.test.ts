@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { html } from 'lit/static-html.js';
 
-import { fixture } from '../../test/fixture';
+import { fixture, errorFixture } from '../../test/fixture';
 import type { PharosCombobox } from './pharos-combobox';
 import type { PharosTooltip } from '../tooltip/pharos-tooltip';
 import type { PharosButton } from '../button/pharos-button';
@@ -55,6 +55,36 @@ describe('pharos-combobox', () => {
       </test-pharos-combobox>
     `);
     await expect(component).toBeAccessible();
+  });
+
+  it('defaults to the large size', async () => {
+    expect(component.size).toBe('large');
+  });
+
+  it('resets to the large size when the size attribute is removed', async () => {
+    component.setAttribute('size', 'medium');
+    await component.updateComplete;
+    component.removeAttribute('size');
+    await component.updateComplete;
+
+    expect(component.size).toBe('large');
+  });
+
+  it('reflects its size to an attribute', async () => {
+    component.size = 'medium';
+    await component.updateComplete;
+
+    expect(component.getAttribute('size')).toBe('medium');
+  });
+
+  it('throws an error for an invalid size value', async () => {
+    const error = await errorFixture(html`
+      <test-pharos-combobox size="fake"
+        ><span slot="label">I am a label</span></test-pharos-combobox
+      >
+    `);
+
+    expect(error.message).toContain('fake is not a valid size. Valid sizes are: large, medium');
   });
 
   it('fires a change event', async () => {

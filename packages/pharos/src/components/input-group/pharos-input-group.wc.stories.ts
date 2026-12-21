@@ -173,3 +173,100 @@ export const Composition: Story = {
     </div>
   `,
 };
+
+export const Sizes: Story = {
+  render: () => html`
+    <div style="display: grid; grid-gap: 1rem; grid-template-columns: repeat(2, 400px);">
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group name="${size}-search" size="${size}">
+            <span slot="label">${size}: search</span>
+            <storybook-pharos-button
+              name="search-button"
+              icon="search"
+              variant="subtle"
+              a11y-label="search"
+            ></storybook-pharos-button>
+          </storybook-pharos-input-group>
+        `
+      )}
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group name="${size}-buttons" size="${size}">
+            <span slot="label">${size}: multiple buttons</span>
+            <storybook-pharos-button
+              name="close-button"
+              icon="close"
+              variant="subtle"
+              a11y-label="close"
+            ></storybook-pharos-button>
+            <storybook-pharos-button
+              name="search-button"
+              icon="search"
+              variant="subtle"
+              a11y-label="search"
+            ></storybook-pharos-button>
+          </storybook-pharos-input-group>
+        `
+      )}
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group name="${size}-select" size="${size}">
+            <span slot="label">${size}: with select</span>
+            <storybook-pharos-input-group-select name="${size}-group-select" hide-label>
+              <span slot="label">Search</span>
+              <option value="">Search all content</option>
+              <option value="book">Search within this book</option>
+            </storybook-pharos-input-group-select>
+            <storybook-pharos-button
+              name="search-with-select-button"
+              icon="search"
+              variant="subtle"
+              a11y-label="search"
+            ></storybook-pharos-button>
+          </storybook-pharos-input-group>
+        `
+      )}
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group name="${size}-prepend" size="${size}">
+            <storybook-pharos-button
+              name="book-button"
+              slot="prepend"
+              icon="book"
+              variant="subtle"
+              a11y-label="book"
+            ></storybook-pharos-button>
+            <span slot="label">${size}: prepend</span>
+          </storybook-pharos-input-group>
+        `
+      )}
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group name="${size}-icon" size="${size}">
+            <span slot="label">${size}: icon</span>
+            <storybook-pharos-icon name="calendar" a11y-hidden="true"></storybook-pharos-icon>
+          </storybook-pharos-input-group>
+        `
+      )}
+      ${['large', 'medium'].map(
+        (size) => html`
+          <storybook-pharos-input-group
+            name="${size}-invalid"
+            size="${size}"
+            invalidated
+            value="bad"
+          >
+            <span slot="label">${size}: invalidated</span>
+            <storybook-pharos-button
+              name="search-button"
+              icon="search"
+              variant="subtle"
+              a11y-label="search"
+            ></storybook-pharos-button>
+          </storybook-pharos-input-group>
+        `
+      )}
+    </div>
+  `,
+};

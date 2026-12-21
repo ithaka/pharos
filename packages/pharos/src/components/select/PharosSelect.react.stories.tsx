@@ -72,6 +72,29 @@ export const States: Story = {
   ),
 };
 
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridGap: '1rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosSelect name="large">
+          <span slot="label">Large select</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </PharosSelect>
+        <PharosButton large>Apply</PharosButton>
+      </div>
+      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-end', width: '400px' }}>
+        <PharosSelect name="medium" size="medium">
+          <span slot="label">Medium select</span>
+          <option value="1">Option 1</option>
+          <option value="2">Option 2</option>
+        </PharosSelect>
+        <PharosButton>Apply</PharosButton>
+      </div>
+    </div>
+  ),
+};
+
 export const WithOptionGroups: Story = {
   name: 'With option groups',
   render: () => (
