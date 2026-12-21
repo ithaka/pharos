@@ -252,7 +252,7 @@
   }
 }
 
-// Keep the search button inside the field's border, like the clear button
+// Keep the search button inside the field's border at medium size
 :host([size='medium']) .search__button {
   --pharos-button-padding-base: var(--pharos-spacing-one-eighth-x);
 
@@ -263,8 +263,8 @@
   padding: 0;
 }
 
-// Keep the clear button inside the field's border, and the same distance from the smaller
-// dropdown and search buttons
+// Keep the clear button inside the field's border at medium size
+// and the same distance from the smaller dropdown and search buttons
 :host([size='medium']) .combobox__clear-button {
   --pharos-button-padding-base: var(--pharos-spacing-one-eighth-x);
 
